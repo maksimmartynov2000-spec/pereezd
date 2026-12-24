@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <!-- Исходник иконки. icon.png — этот же рисунок 180×180 без прозрачности: углы iPhone скругляет сам. -->
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4fb0ea"/><stop offset="1" stop-color="#d3effd"/></linearGradient></defs>
+  <rect width="180" height="180" fill="url(#s)"/>
+  <circle cx="90" cy="74" r="47" fill="#ffbf1f"/>
+  <path d="M75 152L81 40L90 22L99 40L105 152z" fill="#fff"/><path d="M90 22L99 40L105 152H90z" fill="#c3dcec"/>
+  <rect x="87" y="48" width="6" height="11" rx="1" fill="#14273a"/>
+  <g fill="#5a3b46"><path d="M33 156l3-40h8l3 40z"/><path d="M133 156l3-40h8l3 40z"/></g>
+  <g fill="#7a4fc4"><circle cx="22" cy="112" r="20"/><circle cx="58" cy="112" r="19"/><circle cx="40" cy="95" r="25"/><circle cx="122" cy="112" r="19"/><circle cx="158" cy="112" r="20"/><circle cx="140" cy="95" r="25"/></g>
+  <g fill="#a988e6"><circle cx="33" cy="87" r="12"/><circle cx="133" cy="87" r="12"/></g>
+  <rect y="150" width="180" height="30" fill="#33475a"/><path d="M14 165h32M74 165h32M134 165h32" stroke="#fff" stroke-width="5"/>
+</svg>

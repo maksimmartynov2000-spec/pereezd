@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·5625c2af">
-<meta name="app-version" content="1">
+<meta name="app-build" content="2026-12-24·ac26c965">
+<meta name="app-version" content="2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Переезд">
 <meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Переезд</title>
 <!--
   «Переезд»: справочник и план переезда в Аргентину для двоих. Всё в одном файле, без внешних библиотек.
@@ -24,6 +26,7 @@
   // true — страница открылась после фонового обновления, false — обычный запуск. После обновления человек возвращается
   // туда, где был: заставку и приветствие не показывать. Стоит в <head>, чтобы признак был готов до первого экрана.
   window.appUpdated = /[?&]app-v=/.test(location.search);
+  if (window.appUpdated) document.documentElement.classList.add('nosplash');
 </script>
 <style>
   :root {
@@ -200,10 +203,35 @@
     .tabs [aria-current] { background: var(--card); }
   }
   @media (min-width: 1400px) { .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } main { max-width: 1240px; } }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  /* заставка: рисунок держится внизу, выше — небо. Скрипт не сработал — через 5 секунд исчезнет сама */
+  #splash { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(#5cb8ee, #e6f6ff 78%); color: #14273a; text-align: center; cursor: pointer; transition: opacity .35s; animation: s-gone 0s 5s forwards; }
+  .nosplash #splash { display: none; }
+  #splash.off { opacity: 0; }
+  #splash .hi { position: absolute; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 15vh); animation: s-in .6s .1s both; }
+  #splash .hi b { display: block; font-size: 52px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+  #splash .hi span { display: block; margin-top: 10px; font-size: 21px; font-weight: 600; }
+  #splash svg { position: absolute; left: 50%; bottom: 0; width: 2400px; height: 330px; margin-left: -1200px; }
+  #splash .s-sun { animation: s-up 1.1s cubic-bezier(.2, .8, .3, 1) both; }
+  #splash .s-ob { animation: s-up .8s .15s cubic-bezier(.2, .8, .3, 1) both; }
+  #splash .s-bus { animation: s-bus 1.7s cubic-bezier(.2, .7, .3, 1) both; }
+  #splash .s-tree { transform-box: fill-box; transform-origin: 50% 100%; animation: s-grow .6s calc(.35s + var(--i) * .12s) cubic-bezier(.3, 1.5, .5, 1) both; }
+  @media (min-width: 700px) and (min-height: 700px) { #splash svg { width: 3600px; height: 495px; margin-left: -1800px; } #splash .hi b { font-size: 76px; } #splash .hi span { font-size: 26px; } }
+  @media (max-height: 560px) { #splash .hi { top: 24px; } #splash .hi b { font-size: 40px; } #splash svg { width: 1600px; height: 220px; margin-left: -800px; } }
+  :root[data-theme="dark"] #splash .s-sun path { display: none; }
+  :root[data-theme="dark"] #splash .s-sun circle { fill: #f4ecd2; }
+  :root[data-theme="dark"] #splash .s-far { fill: #35406f; }
+  :root[data-theme="dark"] #splash { background: linear-gradient(#0b1530, #4b4a8c 82%); color: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #splash .s-sun path { display: none; } :root:not([data-theme="light"]) #splash .s-sun circle { fill: #f4ecd2; } :root:not([data-theme="light"]) #splash .s-far { fill: #35406f; } :root:not([data-theme="light"]) #splash { background: linear-gradient(#0b1530, #4b4a8c 82%); color: #fff; } }
+  @keyframes s-in { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes s-up { from { transform: translateY(200px); } }
+  @keyframes s-bus { from { transform: translateX(-760px); } }
+  @keyframes s-grow { from { transform: scale(0); } }
+  @keyframes s-gone { to { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } #splash * { animation: none !important; } }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"></div>
 <main id="m"></main>
 <nav id="n" class="tabs" aria-label="Разделы"></nav>
 <dialog id="dlg" aria-label="Обмен ответами"></dialog>
@@ -477,12 +505,14 @@
   const house = (x, y, w, h, c, n = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x + w * .7}" y="${y}" width="${w * .3}" height="${h}" fill="#14273a" opacity=".12"/>${Array.from({ length: Math.floor(h / 19) - 1 }, (_, j) => Array.from({ length: n }, (_, i) => `<rect x="${x + w * (i + .3) / n}" y="${y + 11 + j * 19}" width="${w * .4 / n}" height="10" rx="1" fill="#fff" opacity=".75"/>`).join('')).join('')}`;
   const sunny = (x, y, r) => `<g transform="translate(${x} ${y})">${Array.from({ length: 16 }, (_, i) => `<path transform="rotate(${i * 22.5})" d="M-4 ${-r - 2}L0 ${-r * (i % 2 ? 1.6 : 2)}L4 ${-r - 2}z" fill="#ffbf1f"/>`).join('')}<circle r="${r}" fill="#ffd154"/></g>`;
   const obelisk = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 0L-9-180L0-198L9-180L16 0z" fill="#fff"/><path d="M0-198L9-180L16 0H0z" fill="#cfe3f0"/><rect x="-3" y="-166" width="6" height="10" fill="#14273a"/></g>`;
-  const heroPic = () => {
-    let far = '', road = '', near = '';
-    for (let i = -1; i < 4; i++) { const x = i * 480; far += `<path transform="translate(${x} 0)" d="M0 300V232h34v-22h40v30h30v-46h36v58h28v-28h42v76H480v-60h-42v-18h-36v24h-30v-44h-44v32h-34v66z" fill="#a9d6ef"/>`; road += `<path d="M${x + 20} 362h46M${x + 106} 362h46M${x + 192} 362h46M${x + 278} 362h46M${x + 364} 362h46" stroke="#fff" stroke-width="5"/>`; }
-    near = [0, 480, -480, 960, -960].map((x) => `<g transform="translate(${x + 480} 0)">${house(18, 218, 58, 110, '#f2a48b')}${house(84, 206, 54, 122, '#fbe3b4')}${house(338, 206, 60, 122, '#f6c5a5')}${house(406, 226, 62, 102, '#fbe3b4')}${tree(42, 268, 34)}${tree(166, 276, 29, '#9a72de')}${tree(312, 276, 30, '#9a72de')}${tree(446, 264, 36)}</g>`).join('');
-    return `<svg class="pic" viewBox="-480 0 2400 400" role="img" aria-label="Обелиск и цветущие жакаранды в Буэнос-Айресе"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#74c3f0"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect x="-480" width="2400" height="400" fill="url(#g)"/>${sunny(872, 150, 24)}${far}<path d="M-480 322H1920v80H-480z" fill="#3c4f60"/>${near}${obelisk(722, 330, .92)}<path d="M-480 322H1920v7H-480z" fill="#e9dcc3"/>${road}<g transform="translate(790 312)"><rect width="104" height="42" rx="8" fill="#a3193f"/><rect y="25" width="104" height="8" fill="#ffbf1f"/><g fill="#d8f1ff"><rect x="8" y="7" width="18" height="14" rx="2"/><rect x="31" y="7" width="18" height="14" rx="2"/><rect x="54" y="7" width="18" height="14" rx="2"/><path d="M78 7h16q5 0 5 5v9H78z"/></g><g fill="#14273a"><circle cx="24" cy="43" r="9"/><circle cx="82" cy="43" r="9"/></g></g></svg>`;
-  };
+  const XS = [-960, -480, 0, 480, 960]; // улица повторяется, чтобы хватило на широкий экран
+  const every = (f) => XS.map((x) => f(x + 480)).join('');
+  const far = () => every((x) => `<path class="s-far" transform="translate(${x} 0)" d="M0 300V232h34v-22h40v30h30v-46h36v58h28v-28h42v76H480v-60h-42v-18h-36v24h-30v-44h-44v32h-34v66z" fill="#a9d6ef"/>`);
+  const road = () => every((x) => `<path d="M${x + 20} 362h46M${x + 106} 362h46M${x + 192} 362h46M${x + 278} 362h46M${x + 364} 362h46" stroke="#fff" stroke-width="5"/>`);
+  const houses = () => every((x) => `<g transform="translate(${x} 0)">${house(18, 218, 58, 110, '#f2a48b')}${house(84, 206, 54, 122, '#fbe3b4')}${house(338, 206, 60, 122, '#f6c5a5')}${house(406, 226, 62, 102, '#fbe3b4')}</g>`);
+  const BUS = `<g transform="translate(790 312)"><rect width="104" height="42" rx="8" fill="#a3193f"/><rect y="25" width="104" height="8" fill="#ffbf1f"/><g fill="#d8f1ff"><rect x="8" y="7" width="18" height="14" rx="2"/><rect x="31" y="7" width="18" height="14" rx="2"/><rect x="54" y="7" width="18" height="14" rx="2"/><path d="M78 7h16q5 0 5 5v9H78z"/></g><g fill="#14273a"><circle cx="24" cy="43" r="9"/><circle cx="82" cy="43" r="9"/></g></g>`;
+  const heroPic = () => `<svg class="pic" viewBox="-480 0 2400 400" role="img" aria-label="Обелиск и цветущие жакаранды в Буэнос-Айресе"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#74c3f0"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect x="-480" width="2400" height="400" fill="url(#g)"/>${sunny(872, 150, 24)}${far()}<path d="M-480 322H1920v80H-480z" fill="#3c4f60"/>${houses()}${every((x) => `<g transform="translate(${x} 0)">${tree(42, 268, 34)}${tree(166, 276, 29, '#9a72de')}${tree(312, 276, 30, '#9a72de')}${tree(446, 264, 36)}</g>`)}${obelisk(722, 330, .92)}<path d="M-480 322H1920v7H-480z" fill="#e9dcc3"/>${road()}${BUS}</svg>`;
+  const splashPic = () => `<svg viewBox="-480 70 2400 330"><g class="s-sun">${sunny(800, 178, 30)}</g>${far()}${houses()}<g class="s-ob">${obelisk(720, 330, 1.05)}</g>${every((x) => `<g transform="translate(${x} 0)"><g class="s-tree" style="--i:0">${tree(42, 268, 34)}</g><g class="s-tree" style="--i:1">${tree(166, 276, 29, '#9a72de')}</g><g class="s-tree" style="--i:2">${tree(312, 276, 30, '#9a72de')}</g><g class="s-tree" style="--i:3">${tree(446, 264, 36)}</g></g>`)}<path d="M-480 322H1920v80H-480z" fill="#3c4f60"/><path d="M-480 322H1920v7H-480z" fill="#e9dcc3"/>${road()}<g class="s-bus">${BUS}</g></svg>`;
   const G1 = '#6fae6c', G2 = '#9a72de';
   const art = (k) => {
     const sky = (a, b) => `<rect width="400" height="210" fill="${a}"/><circle cx="318" cy="56" r="24" fill="${b}"/>`;
@@ -731,11 +761,21 @@ ${r.ot && !r.me ? `<p class="sm muted">${esc(nameOf(1 - who))}: ответ ес�
     }
     if (next.day !== today()) return; // не вышло — остаётся прежний курс с его датой
     fx = next; store.set('fx', fx);
-    if (!isBusy()) draw(true);
+    if (splashOn || !isBusy()) draw(true);
   }
 
   // ---------- первый экран ----------
   if (TABS.some((x) => x[0] === store.get('tab', 'day'))) tab = store.get('tab', 'day');
+  // заставка: только при обычном запуске, касание или клавиша закрывают сразу
+  let splashOn = !window.appUpdated;
+  if (splashOn) {
+    const el = $('#splash'), h = new Date().getHours(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const [es, by] = h >= 5 && h < 12 ? ['¡Buen día!', 'Доброе утро'] : h >= 12 && h < 20 ? ['¡Buenas tardes!', 'Добрый день'] : ['¡Buenas noches!', 'Добрый вечер'];
+    el.innerHTML = `<div class="hi"><b>Переезд</b><span>${es} ${by}!</span></div>${splashPic()}`;
+    const end = () => { if (!splashOn) return; splashOn = false; el.classList.add('off'); removeEventListener('keydown', end); setTimeout(() => el.remove(), 400); };
+    el.addEventListener('click', end); addEventListener('keydown', end);
+    setTimeout(end, calm ? 1200 : 2200);
+  } else $('#splash').remove();
   draw();
   let shown = today();
   document.addEventListener('visibilitychange', () => {
@@ -747,7 +787,7 @@ ${r.ot && !r.me ? `<p class="sm muted">${esc(nameOf(1 - who))}: ответ ес�
   setTimeout(fxLoad, 0);
 
   // ---------- что приложение сообщает обновлению ----------
-  window.appBusy = () => !!document.querySelector('dialog[open]');
+  window.appBusy = () => splashOn || !!document.querySelector('dialog[open]');
   window.appScreen = {
     save: () => ({ tab, open, seg, month }),
     restore: (s) => {
