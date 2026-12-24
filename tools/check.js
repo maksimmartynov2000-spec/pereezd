@@ -121,6 +121,16 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     })));
   }
 
+  console.log('Факты:');
+  {
+    const c = await browser.newContext({ serviceWorkers: 'block' }), p = await c.newPage();
+    await p.route(/dolarapi|bcra/, (r) => r.abort());
+    await p.goto(url); await land(p); await p.click('[data-a="tab"][data-v="fit"]');
+    const bad = await p.evaluate(() => [...document.querySelectorAll('.fact')].filter((f) => { const no = f.querySelector('.tag.no'), a = f.querySelectorAll('a[href^="https://"]').length; return !f.querySelector('.tag') || (no ? a > 0 : !a); }).map((f) => f.textContent.slice(0, 60)));
+    ok(bad.length === 0 && await p.evaluate(() => document.querySelectorAll('.fact').length) > 50 && !/undefined|\{ars/.test(await p.textContent('#m')), 'у каждого факта статус, у собранного — ссылка ' + bad.join('; '));
+    await c.close();
+  }
+
   console.log('Вид:');
   for (const [name, w, h] of [['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744], ['desktop', 1440, 900]]) {
     for (const scheme of ['light', 'dark']) {
@@ -194,7 +204,11 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     ok(/Совпали в 1 из 2/.test(await text(a, '#sum')) && await a.getAttribute('[data-a="who"][data-v="1"]', 'aria-pressed') === 'true', 'после перезапуска всё на месте');
     await go(a, 'plan'); await a.fill('#add', 'Своё дело'); await a.press('#add', 'Enter');
     ok(/0 из 19/.test(await text(a, '#m')) && /Своё дело/.test(await text(a, '#m')), 'своё дело добавилось в план');
-    await go(a, 'mon'); await a.selectOption('#rent', 'own'); await a.fill('#own', '1000'); await a.click('[data-a="life"][data-v="own"]'); await a.fill('#life', '500'); await a.click('[data-b="med"]'); await a.waitForTimeout(50);
+    await go(a, 'mon');
+    ok(await a.inputValue('#rent') === 'ba-d' && /1\s080/.test(await a.textContent('#rent option:checked')), 'жильё по умолчанию — по сделкам');
+    await a.selectOption('#rent', 'pal');
+    ok(/Цен сделок по району нет/.test(await text(a, '#m')), 'у района без цен сделок так и написано');
+    await a.selectOption('#rent', 'own'); await a.fill('#own', '1000'); await a.click('[data-a="life"][data-v="own"]'); await a.fill('#life', '500'); await a.click('[data-b="med"]'); await a.waitForTimeout(50);
     ok(/^\$1\s500$/.test(await text(a, '#total')), 'бюджет сложился: 1000 + 500');
     ok(a.bad.length + b.bad.length === 0, 'без ошибок JS ' + a.bad.concat(b.bad).join('; '));
 
