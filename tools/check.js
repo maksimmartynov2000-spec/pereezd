@@ -88,22 +88,90 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   const url = origin + '/';
 
   console.log('Вид:');
-  for (const [name, w, h] of [['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744]]) {
+  for (const [name, w, h] of [['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744], ['desktop', 1440, 900]]) {
     for (const scheme of ['light', 'dark']) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });
       const page = await ctx.newPage();
       const errs = [];
       page.on('pageerror', (e) => errs.push(String(e)));
+      await page.route(/dolarapi|bcra/, (r) => r.abort()); // курс проверяем отдельно, внешние сайты здесь не нужны
       await page.goto(url);
       await page.waitForTimeout(300);
-      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
-      const small = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => el.offsetParent && el.childNodes.length && parseFloat(getComputedStyle(el).fontSize) < 15).length);
-      ok(sw <= w, `${name} ${scheme}: нет прокрутки вбок (${sw} ≤ ${w})`);
-      ok(small === 0, `${name} ${scheme}: нет текста мельче 15px`);
+      for (const tab of await page.$$eval('[data-a="tab"]', (b) => b.map((x) => x.dataset.v))) { // каждая вкладка
+        await page.click(`[data-a="tab"][data-v="${tab}"]`);
+        if (tab === 'fit') await page.click('details.topic summary');
+        await page.waitForTimeout(100);
+        const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+        const small = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((el) => el.offsetParent && el.childNodes.length && parseFloat(getComputedStyle(el).fontSize) < 15).length);
+        const low = await page.evaluate(() => [...document.querySelectorAll('button, select, input')].filter((el) => el.offsetParent && el.getBoundingClientRect().height < 43.5 && !el.closest('label')).length);
+        ok(sw <= w && small === 0 && low === 0, `${name} ${scheme} ${tab}: нет прокрутки вбок (${sw} ≤ ${w}), мелкого текста (${small}) и мелких кнопок (${low})`);
+        await page.screenshot({ path: path.join(WORK, `${name}-${scheme}-${tab}.png`), fullPage: true });
+      }
       ok(errs.length === 0, `${name} ${scheme}: без ошибок JS ${errs.join('; ')}`);
-      await page.screenshot({ path: path.join(WORK, `${name}-${scheme}.png`), fullPage: true });
       await ctx.close();
     }
+  }
+
+  // ---------- само приложение: два профиля, обмен ответами, курс ----------
+  console.log('Двое:');
+  {
+    const person = async (reply) => {
+      const c = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block' });
+      await c.route(/dolarapi|bcra/, reply || ((r) => r.abort()));
+      const p = await c.newPage(); p.bad = [];
+      p.on('pageerror', (e) => p.bad.push(String(e)));
+      await p.goto(url);
+      return p;
+    };
+    const go = (p, t) => p.click(`[data-a="tab"][data-v="${t}"]`);
+    const vote = (p, k, v) => p.evaluate(([k, v]) => document.querySelector(`[data-a="vote"][data-k="${k}"][data-v="${v}"]`).click(), [k, v]);
+    const text = (p, s) => p.textContent(s);
+    const code = async (p) => {
+      await p.evaluate(() => { navigator.share = (x) => { window.__sent = x.text; return Promise.resolve(); }; });
+      await p.click('[data-a="share"]'); await p.click('[data-a="send"]');
+      const t = await p.evaluate(() => window.__sent);
+      await p.click('#dlg [data-a="close"]');
+      return t;
+    };
+    const take = async (p, t) => { await p.click('[data-a="share"]'); await p.fill('#code', t); await p.click('[data-a="take"]'); };
+    const a = await person(), b = await person();
+    for (const p of [a, b]) await go(p, 'fit');
+    await vote(a, 'visa', 'y'); await vote(a, 'tax', 'n'); await vote(a, 'med', 'q');
+    await vote(b, 'visa', 'y'); await vote(b, 'tax', 'y');
+    await b.evaluate(() => { document.querySelector('[data-a="set"]').click(); });
+    await b.fill('#name0', '<b>Имя</b>'); await b.click('#set [data-a="close"]');
+    const mine = await code(a), theirs = await code(b);
+    await take(a, mine);
+    ok(/ваш собственный/.test(await text(a, '#codemsg')), 'свой код себе не подставляется');
+    await a.fill('#code', 'PEREEZD1.мусор'); await a.click('[data-a="take"]');
+    ok(/не читается/.test(await text(a, '#codemsg')), 'испорченный код не принимается');
+    await a.fill('#code', theirs); await a.click('[data-a="take"]');
+    await take(b, mine);
+    ok(/Совпали в 1 из 2/.test(await text(a, '#sum')) && /Налоги/.test(await text(a, '#sum')), 'у первого виден общий итог: совпало 1 из 2, обсудить налоги');
+    ok(/Совпали в 1 из 2/.test(await text(b, '#sum')), 'у второго итог такой же');
+    ok(await a.evaluate(() => !document.querySelector('.who b') && document.querySelector('.who').textContent.includes('<b>Имя</b>')), 'имя из кода показано как текст');
+    const med = await b.evaluate(() => document.querySelector('details[data-k="med"]').innerHTML);
+    ok(/ответ есть/.test(med) && !/надо выяснить/.test(med), 'чужой ответ скрыт, пока нет своего');
+    await vote(b, 'med', 'q');
+    ok(/Совпали в 2 из 3/.test(await text(b, '#sum')), 'ответили — ответ открылся');
+    await a.click('[data-a="who"][data-v="1"]'); await a.reload(); await go(a, 'fit');
+    ok(/Совпали в 1 из 2/.test(await text(a, '#sum')) && await a.getAttribute('[data-a="who"][data-v="1"]', 'aria-pressed') === 'true', 'после перезапуска всё на месте');
+    await go(a, 'plan'); await a.fill('#add', 'Своё дело'); await a.press('#add', 'Enter');
+    ok(/0 из 19/.test(await text(a, '#m')) && /Своё дело/.test(await text(a, '#m')), 'своё дело добавилось в план');
+    await go(a, 'mon'); await a.selectOption('#rent', 'own'); await a.fill('#own', '1000'); await a.click('[data-a="life"][data-v="own"]'); await a.fill('#life', '500'); await a.click('[data-b="med"]'); await a.waitForTimeout(50);
+    ok(/^\$1\s500$/.test(await text(a, '#total')), 'бюджет сложился: 1000 + 500');
+    ok(a.bad.length + b.bad.length === 0, 'без ошибок JS ' + a.bad.concat(b.bad).join('; '));
+
+    console.log('Курс:');
+    let calls = 0;
+    const reply = (r) => { calls++; return r.fulfill({ json: /bcra/.test(r.request().url()) ? { results: [{ fecha: '2027-01-02', detalle: [{ tipoCotizacion: 1999 }] }] } : [{ casa: 'oficial', compra: 2000, venta: 2100, fechaActualizacion: '2027-01-02T10:00:00Z' }, { casa: 'blue', compra: 2100, venta: 2200 }] }); };
+    const c = await person(reply);
+    await c.waitForTimeout(400);
+    ok(/2\s000/.test(await text(c, '#fx')) && /обновлено сегодня/.test(await text(c, '#m')), 'курс скачался сам');
+    await c.reload(); await c.waitForTimeout(300);
+    ok(calls === 2, `в тот же день второй раз не скачивается (запросов ${calls})`);
+    ok(/1\s605/.test(await text(b, '#m') + await b.evaluate(() => { document.querySelector('[data-a="tab"][data-v="day"]').click(); return document.querySelector('#fx').textContent; })), 'курс не скачался — виден прежний, с датой');
+    for (const p of [a, b, c]) await p.context().close();
   }
 
   // ---------- обновление: приложение само по себе, без опоры на его содержимое ----------

@@ -2,20 +2,20 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·7e6514d5">
-<meta name="app-version" content="2">
+<meta name="app-build" content="2026-12-24·5625c2af">
+<meta name="app-version" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10202e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Приложение">
+<meta name="apple-mobile-web-app-title" content="Переезд">
 <meta name="format-detection" content="telephone=no">
-<title>Приложение</title>
+<title>Переезд</title>
 <!--
-  Шаблон небольшого веб-приложения. Всё в одном файле, без внешних библиотек.
+  «Переезд»: справочник и план переезда в Аргентину для двоих. Всё в одном файле, без внешних библиотек.
   Версия для людей (app-version) — целое число: каждый PR, который меняет приложение, поднимает его на 1.
   Метка сборки (app-build) должна оставаться в самом начале файла: её ставит tools/stamp.py — ту же, что в sw.js.
   sw.js хранит копию приложения на устройстве и скачивает новую версию в фоне (блок «обновление в фоне» ниже).
@@ -27,210 +27,197 @@
 </script>
 <style>
   :root {
-    --bg: #f2f2f7;
-    --card: #ffffff;
-    --text: #1c1c1e;
-    --muted: #6c6c70;
-    --line: #d8d8de;
-    --accent: #1f8a4c;
-    --accent-text: #ffffff;
-    --field: #ffffff;
-    --shadow: 0 1px 3px rgba(0, 0, 0, .06), 0 4px 16px rgba(0, 0, 0, .04);
-    --radius: 18px;
-    --gap: 20px;
+    --bg: #ffffff; --card: #d8effb; --text: #14273a; --muted: #46596b; --line: #cfdfe9; --accent: #7a4fc4; --accent-text: #ffffff;
+    --field: #ffffff; --side: #eef8fd; --sun: #ffbf1f; --sun-text: #14273a; --sun-muted: #4b3a06; --wine: #a3193f; --c1: #7a4fc4; --c2: #d99a00; --c3: #a3193f;
+    --ok: #12693f; --mid: #855400; --bad: #b3261e; --btn: #14273a; --btn-text: #ffffff; --radius: 24px; --gap: 16px;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --text: #f2f2f7;
-      --muted: #a1a1a8;
-      --line: #38383c;
-      --accent: #30c26a;
-      --accent-text: #00210d;
-      --field: #2c2c2e;
-      --shadow: none;
+      --bg: #10202e; --card: #193449; --text: #eef6fb; --muted: #b1c5d5; --line: #2f4b61; --accent: #b79bf0; --accent-text: #14273a;
+      --field: #10202e; --side: #0b1823; --sun: #ffbf1f; --sun-text: #14273a; --sun-muted: #4b3a06; --wine: #ff8aa5; --c1: #9a78e0; --c2: #c98a00; --c3: #d6486b;
+      --ok: #6fd9a2; --mid: #ffcf5c; --bad: #ff9a8f; --btn: #eef6fb; --btn-text: #10202e;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --text: #f2f2f7;
-    --muted: #a1a1a8;
-    --line: #38383c;
-    --accent: #30c26a;
-    --accent-text: #00210d;
-    --field: #2c2c2e;
-    --shadow: none;
+    --bg: #10202e; --card: #193449; --text: #eef6fb; --muted: #b1c5d5; --line: #2f4b61; --accent: #b79bf0; --accent-text: #14273a;
+    --field: #10202e; --side: #0b1823; --sun: #ffbf1f; --sun-text: #14273a; --sun-muted: #4b3a06; --wine: #ff8aa5; --c1: #9a78e0; --c2: #c98a00; --c3: #d6486b;
+    --ok: #6fd9a2; --mid: #ffcf5c; --bad: #ff9a8f; --btn: #eef6fb; --btn-text: #10202e;
     color-scheme: dark;
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 19px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    min-height: 100vh;
-    min-height: 100dvh;
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 19px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent; min-height: 100vh; min-height: 100dvh; overflow-wrap: break-word;
   }
-  main {
-    max-width: 680px;
-    margin: 0 auto;
-    padding: 28px 20px 48px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 28px;
-  }
-  h1 { font-size: 34px; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
-  h2 { font-size: 22px; line-height: 1.25; margin: 0 0 12px; }
-  p { margin: 0 0 14px; }
-  p:last-child { margin-bottom: 0; }
+  h1, h2, h3, .big, .tabs button { font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 32px; line-height: 1.1; margin: 0; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 24px; line-height: 1.2; margin: 32px 0 12px; font-weight: 800; }
+  h3 { font-size: 19px; line-height: 1.3; margin: 0; font-weight: 700; }
+  p { margin: 0; }
+  p + p { margin-top: 10px; }
+  a { color: inherit; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; min-height: 44px; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
   .muted { color: var(--muted); }
+  .sm { font-size: 16px; }
+  .big { font-size: 30px; line-height: 1.1; font-weight: 800; }
 
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 24px;
-    margin-bottom: var(--gap);
+  main { padding: 0 max(20px, env(safe-area-inset-right)) calc(112px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); max-width: 1080px; margin: 0 auto; }
+  .tabs {
+    position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--bg); border-top: 1px solid var(--line); padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   }
+  .tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 15px; font-weight: 700; color: var(--muted); min-height: 58px; padding: 4px 0; border-radius: 16px; }
+  .tabs svg { width: 27px; height: 27px; }
+  .tabs [aria-current] { color: var(--accent); }
 
-  button, input, textarea, select { font: inherit; color: inherit; }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 52px;
-    padding: 12px 24px;
-    border: 0;
-    border-radius: 14px;
-    background: var(--accent);
-    color: var(--accent-text);
-    font-weight: 600;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  .btn:active { opacity: .75; }
-  .btn.ghost { background: transparent; color: var(--accent); padding: 12px 14px; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: calc(24px + env(safe-area-inset-top)) 0 18px; }
+  .gear { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
+  .gear svg { width: 26px; }
+  .who { display: inline-flex; max-width: 100%; background: var(--card); border-radius: 99px; padding: 4px; margin-bottom: 18px; }
+  .who button { border-radius: 99px; padding: 0 18px; font-weight: 700; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who [aria-pressed="true"] { background: var(--btn); color: var(--btn-text); }
+
+  .hero { position: relative; margin: 0 calc(50% - 50vw); color: #14273a; overflow: hidden; background: #74c3f0; }
+  .hero { height: 400px; }
+  .hero svg.pic { position: absolute; top: 0; left: 50%; width: 2400px; height: 400px; margin-left: -1200px; }
+  .hero .say { position: absolute; inset: calc(24px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) auto max(20px, env(safe-area-inset-left)); display: flex; justify-content: space-between; gap: 12px; }
+  .hero .say p { font-weight: 600; margin-top: 8px; }
+  .hero .gear { background: rgba(255, 255, 255, .85); }
+  .hero .who { position: absolute; left: max(20px, env(safe-area-inset-left)); bottom: 14px; margin: 0; background: #fff; }
+  .hero .who [aria-pressed="true"] { background: #14273a; color: #fff; }
+
+  .card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: var(--gap); }
+  .line { background: none; border: 2px solid var(--line); }
+  .sun { background: var(--sun); color: var(--sun-text); }
+  .sun .muted, .sun .tag { color: var(--sun-muted); }
+  .cols > * { break-inside: avoid; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  .grow { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 22px; border-radius: 16px; background: var(--btn); color: var(--btn-text); font-weight: 700; text-align: center; }
+  .btn.ghost { background: transparent; color: var(--text); border: 2px solid var(--line); }
   .btn.wide { width: 100%; }
+  .btn:active, .pill:active { opacity: .75; }
+  .bar { height: 12px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .bar b { display: block; height: 100%; background: var(--sun); border-radius: 9px; }
 
-  .theme {
-    display: inline-flex;
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 3px;
-    flex-shrink: 0;
-  }
-  .theme button {
-    border: 0;
-    background: transparent;
-    min-width: 44px;
-    min-height: 40px;
-    border-radius: 9px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--muted);
-  }
-  .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .theme svg .fill { fill: currentColor; stroke: none; }
-  .theme button[aria-pressed="true"] { color: var(--text); }
-  .theme button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  .src { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 10px; font-size: 16px; }
+  .src a { padding: 8px 0; }
+  .tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+  .tag i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; flex: none; }
+  .tag.re i { border-radius: 3px; }
+  .tag.con i { border-radius: 2px; transform: rotate(45deg); }
+  .tag.no i { background: none; border: 2px solid currentColor; }
+  .of { color: var(--ok); } .re { color: var(--mid); } .con { color: var(--bad); } .no { color: var(--muted); }
 
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
-  textarea, input[type="text"] {
-    display: block;
-    width: 100%;
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px 16px;
-    font-size: 19px; /* не меньше 16px — иначе iPhone приближает поле при вводе */
-    outline: none;
-  }
-  textarea { min-height: 140px; resize: vertical; }
-  textarea:focus, input:focus { border-color: var(--accent); }
+  .step { display: flex; gap: 14px; align-items: flex-start; text-align: start; width: 100%; padding: 11px 0; }
+  .step i { flex: none; width: 28px; height: 28px; border: 2.5px solid currentColor; border-radius: 10px; display: grid; place-items: center; }
+  .step svg { width: 17px; opacity: 0; }
+  .step[aria-pressed="true"] i { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .step[aria-pressed="true"] svg { opacity: 1; }
+  .step[aria-pressed="true"] span { color: var(--muted); text-decoration: line-through; }
 
-  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-  .btn.big { font-size: 32px; font-weight: 500; min-width: 64px; padding: 6px 16px; }
-  .counter { font-size: 56px; font-weight: 700; line-height: 1; min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .way { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+  .way li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+  .way li > b { width: 36px; height: 36px; border-radius: 50%; background: #14273a; color: #fff; display: grid; place-items: center; }
 
-  footer { text-align: center; font-size: 15px; color: var(--muted); margin-top: 32px; }
+  details.topic { border-bottom: 2px solid var(--line); }
+  .topic summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 15px 0; min-height: 72px; }
+  .topic summary::-webkit-details-marker { display: none; }
+  .ic { width: 50px; height: 50px; border-radius: 16px; background: var(--card); display: grid; place-items: center; color: var(--accent); }
+  .ic svg { width: 27px; }
+  .topic[open] .ic { background: var(--accent); color: var(--accent-text); }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; font: 800 16px/1 system-ui, sans-serif; color: var(--muted); }
+  .dots .y { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .dots .n { background: var(--bad); border-color: var(--bad); color: var(--bg); border-radius: 7px; }
+  .dots .q { background: var(--sun); border-color: var(--sun); color: var(--sun-text); }
+  .fact { padding: 15px 0; border-top: 2px dashed var(--line); }
+  .vote { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0 20px; }
+  .pill { border: 2px solid var(--line); border-radius: 99px; padding: 0 18px; min-height: 48px; font-weight: 700; background: var(--bg); color: var(--text); }
+  .pill[aria-pressed="true"] { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+  .other { padding: 0 0 18px; font-weight: 600; }
 
-  #toast {
-    position: fixed;
-    left: 50%;
-    top: calc(16px + env(safe-area-inset-top));
-    transform: translateX(-50%);
-    max-width: calc(100% - 32px);
-    padding: 12px 20px;
-    border-radius: 14px;
-    background: var(--text);
-    color: var(--bg);
-    font-size: 17px;
-    z-index: 101;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .25s;
-  }
+  .grid { display: grid; gap: 18px; }
+  .pl { border-radius: 28px; overflow: hidden; background: var(--card); display: flex; flex-direction: column; }
+  .pl > svg { display: block; width: 100%; height: auto; }
+  .pl > div { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .pl h2 { margin: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: auto; }
+  .match { background: var(--sun); color: var(--sun-text); border-radius: 99px; padding: 5px 14px; font-weight: 700; font-size: 16px; align-self: start; }
+  .clim { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0; }
+  .clim button { min-height: 0; padding: 0; display: grid; gap: 4px; font-size: 15px; color: var(--muted); border-radius: 8px; }
+  .clim span { display: block; position: relative; height: 92px; background: linear-gradient(var(--line), var(--line)) 0 80.7px / 100% 1px no-repeat; }
+  .clim u { position: absolute; left: 50%; width: 10px; margin-left: -5px; border-radius: 4px; background: var(--c1); }
+  .clim [aria-pressed="true"] { color: var(--text); font-weight: 800; background: var(--bg); }
+
+  label, .lab { display: block; font-weight: 700; margin: 22px 0 8px; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea { display: block; width: 100%; min-height: 54px; background: var(--field); border: 2px solid var(--line); border-radius: 16px; padding: 10px 16px; font-size: 19px; -webkit-appearance: none; appearance: none; }
+  textarea { min-height: 110px; resize: vertical; }
+  .chk { display: flex; gap: 12px; align-items: center; font-weight: 500; min-height: 48px; }
+  .chk input { width: 26px; height: 26px; accent-color: var(--accent); flex: none; }
+  .st { display: flex; gap: 2px; height: 32px; border-radius: 10px; overflow: hidden; margin: 16px 0 12px; }
+  .leg { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+  .leg i { width: 16px; height: 16px; border-radius: 5px; }
+  .cmp { display: grid; gap: 6px; margin: 16px 0; }
+  .cmp div { height: 24px; border-radius: 4px; background: var(--c1); min-width: 4px; }
+
+  dialog { width: min(640px, 100vw); max-width: none; max-height: 92dvh; margin: auto auto 0; border: 0; border-radius: 28px 28px 0 0; padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--text); overflow: auto; }
+  dialog::backdrop { background: rgba(5, 15, 25, .6); }
+  .theme { display: flex; background: var(--card); border-radius: 16px; padding: 4px; }
+  .theme button { flex: 1; border-radius: 13px; font-weight: 700; font-size: 17px; }
+  .theme [aria-pressed="true"] { background: var(--btn); color: var(--btn-text); }
+  .foot { text-align: center; margin-top: 28px; }
+
+  #toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 16px; background: var(--btn); color: var(--btn-text); font-size: 17px; z-index: 101; opacity: 0; pointer-events: none; transition: opacity .25s; }
   #toast.on { opacity: 1; }
 
+  @media (max-width: 375px) { .tabs button { letter-spacing: -.03em; } .who button { padding: 0 14px; } }
   @media (min-width: 700px) {
-    main { padding-top: 48px; }
-    h1 { font-size: 40px; }
-    .card { padding: 32px; }
+    h1 { font-size: 42px; } h2 { font-size: 27px; }
+    main { padding-left: max(32px, env(safe-area-inset-left)); padding-right: max(32px, env(safe-area-inset-right)); }
+    .hero .say { left: 32px; right: 32px; } .hero .who { left: 32px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+    .cols .full { grid-column: 1 / -1; }
+    .way { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+    .card { padding: 26px; }
+    .tabs button { font-size: 16px; }
+    dialog { margin: auto; border-radius: 28px; padding: 28px; }
   }
+  @media (min-width: 1000px) {
+    body { padding-left: 216px; }
+    main { padding-bottom: 60px; }
+    .hero { margin: 24px 0 0; border-radius: 32px; }
+    .tabs { top: 0; right: auto; width: 216px; grid-template-columns: 1fr; align-content: start; gap: 6px; padding: calc(28px + env(safe-area-inset-top)) 14px 14px max(14px, env(safe-area-inset-left)); background: var(--side); border: 0; border-right: 1px solid var(--line); }
+    .tabs button { grid-template-columns: 30px 1fr; justify-items: start; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; min-height: 54px; }
+    .tabs [aria-current] { background: var(--card); }
+  }
+  @media (min-width: 1400px) { .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } main { max-width: 1240px; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Приложение</h1>
-    <div class="theme" role="group" aria-label="Тема">
-      <button type="button" data-theme-set="auto" title="Как в системе" aria-label="Как в системе"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" class="fill"/></svg></button>
-      <button type="button" data-theme-set="light" title="Светлая" aria-label="Светлая"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></button>
-      <button type="button" data-theme-set="dark" title="Тёмная" aria-label="Тёмная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
-    </div>
-  </header>
-
-  <section class="card">
-    <h2>Здравствуйте!</h2>
-    <p>Это стартовое приложение из шаблона. Замените этот текст и примеры ниже на своё.</p>
-    <p class="muted">Добавьте на экран «Домой»: «Поделиться» → «На экран „Домой“».</p>
-  </section>
-
-  <section class="card">
-    <h2>Счётчик</h2>
-    <div class="row">
-      <button type="button" class="btn big" id="minus" aria-label="Меньше">−</button>
-      <div class="counter" id="count" aria-live="polite">0</div>
-      <button type="button" class="btn big" id="plus" aria-label="Больше">+</button>
-      <button type="button" class="btn ghost" id="reset">Сбросить</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Заметка</h2>
-    <label for="note">Сохраняется на этом устройстве</label>
-    <textarea id="note" placeholder="Напишите что-нибудь…"></textarea>
-    <p class="muted" style="margin-top:12px">Новая версия приложения включится сама, когда вы его свернёте. Заметка останется на месте.</p>
-  </section>
-
-  <footer>Версия <span id="ver"></span> · <button type="button" class="btn ghost" id="checkupd" style="min-height:44px;font-size:15px;padding:6px 10px">проверить обновление</button></footer>
-</main>
+<main id="m"></main>
+<nav id="n" class="tabs" aria-label="Разделы"></nav>
+<dialog id="dlg" aria-label="Обмен ответами"></dialog>
+<dialog id="set" aria-label="Настройки">
+  <div class="row"><h2 class="grow" style="margin:0">Настройки</h2><button type="button" class="gear" data-a="close" aria-label="Закрыть" style="font-size:28px">×</button></div>
+  <label for="name0">Имя первого профиля</label><input type="text" id="name0" maxlength="20" autocomplete="off">
+  <label for="name1">Имя второго профиля</label><input type="text" id="name1" maxlength="20" autocomplete="off">
+  <p class="lab">Тема</p>
+  <div class="theme" role="group" aria-label="Тема"><button type="button" data-theme-set="auto">Как в системе</button><button type="button" data-theme-set="light">Светлая</button><button type="button" data-theme-set="dark">Тёмная</button></div>
+  <p class="muted sm" style="margin-top:22px">Имена, ответы, суммы и дата хранятся только на этом устройстве. Удалите приложение с экрана «Домой», и они пропадут.</p>
+  <p class="muted sm" style="margin-top:12px">Это справочник, а не юридический совет. Перед подачей документов сверьте правила на сайте ведомства.</p>
+  <p class="foot muted sm">Версия <span id="ver"></span></p>
+  <button type="button" class="btn ghost wide" id="checkupd">Проверить обновление</button>
+</dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -243,7 +230,8 @@
   const APP_KEY = 'app-' + location.pathname.replace(/[^a-z0-9]+/gi, '-'); // у каждого приложения на github.io свой ключ
   const store = {
     get(k, def) { try { const v = localStorage.getItem(APP_KEY + ':' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
-    set(k, v) { try { localStorage.setItem(APP_KEY + ':' + k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } }
+    set(k, v) { try { localStorage.setItem(APP_KEY + ':' + k, JSON.stringify(v)); } catch (e) { /* нет хранилища */ } },
+    del(k) { try { localStorage.removeItem(APP_KEY + ':' + k); } catch (e) { /* нет хранилища */ } }
   };
 
   const $ = (s) => document.querySelector(s);
@@ -268,30 +256,508 @@
     applyTheme(b.dataset.themeSet);
   }));
 
-  // ---------- пример: счётчик ----------
-  let count = store.get('count', 0);
-  const showCount = () => { $('#count').textContent = count; store.set('count', count); };
-  $('#plus').addEventListener('click', () => { count++; showCount(); });
-  $('#minus').addEventListener('click', () => { count--; showCount(); });
-  $('#reset').addEventListener('click', () => { count = 0; showCount(); });
-  showCount();
+  // ---------- справочник: факты, места, план ----------
+  // s — статус: of «официальный источник», re «по пересказам», con «источники спорят», no «ещё не собирали».
+  // u — ссылки [название, адрес]; d — когда проверяли. Нет источника — статус no и никаких утверждений в тексте.
+  // {ars:ЧИСЛО} в тексте превращается в песо и доллары по свежему курсу.
+  // Ключи тем, фактов, мест и дел не менять: по ним хранятся ответы людей.
+  const D = '24.12.2026';
+  const ST = { of: 'Официальный источник', re: 'По пересказам', con: 'Источники спорят', no: 'Ещё не собирали' };
+  const G = 'https://www.argentina.gob.ar/', LEY = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm';
+  const CIUD = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48854/texact.htm';
+  const DNU70 = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/395000-399999/395521/norma.htm';
+  const SNIC = 'https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_2025.pdf';
+  const IDE = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/08/ir_2026_2049.pdf';
+  const AMO = 'https://www.alternativarent.com/informes/precios-alquiler-amoblado-buenos-aires/2026-12';
+  const LNA = 'https://www.lanacion.com.ar/propiedades/casas-y-departamentos/cual-es-la-ciudad-argentina-con-los-alquileres-mas-baratos-en-septiembre-2026-nid19092026/';
+  const WMO = 'https://worldweather.wmo.int/en/city.html?cityId=';
+  const FALLO = 'https://www.infobae.com/politica/2026/06/30/la-camara-electoral-anulo-el-dnu-de-milei-que-transferia-a-migraciones-el-otorgamiento-de-la-ciudadania-argentina/';
+  const VIDA = 'https://www.iprofesional.com/economia/471689-familia-portena-necesita-2-millones-no-ser-pobre-dato-preocupa-diciembre-2026';
+  const F = {
+    // визы и ВНЖ
+    entry: { t: 'Россиянам виза не нужна: до 90 дней в каждые 180. Для работы или более долгой жизни нужно другое основание.', s: 'of', u: [['МИД Аргентины, 2009', 'https://www.cancilleria.gob.ar/es/actualidad/comunicados/argentina-rusia-hoy-entra-en-vigencia-la-supresion-de-visas']] },
+    extend: { t: 'Миграционная служба пишет, что туристический срок в три месяца можно продлить ещё на столько же. В соглашении с Россией стоит предел 90 дней из 180. Как это применяют к россиянам, надо уточнять.', s: 'con', u: [['Туристы', G + 'migraciones/turistas'], ['Соглашение', 'https://www.cancilleria.gob.ar/es/actualidad/comunicados/argentina-rusia-hoy-entra-en-vigencia-la-supresion-de-visas']] },
+    nomad: { t: 'Статус цифрового кочевника: до 180 дней. Подходит тем, кто удалённо работает на клиентов за пределами Аргентины и чьей стране не нужна туристическая виза.', s: 'of', u: [['Миграционная служба', G + 'servicio/obtener-una-residencia-transitoria-como-nomada-digital']] },
+    nomaddoc: { t: 'Кочевнику нужны паспорт, аргентинская справка о несудимости, адрес, краткое резюме и подтверждение работы: договор, письмо компании или квитанции о доходах. Плюс хотя бы одна рекомендация.', s: 'of', u: [['Список документов', G + 'servicio/obtener-una-residencia-transitoria-como-nomada-digital']] },
+    nomadext: { t: 'Кочевника продлевают на тот же срок. Просят подтвердить доход за первый период и справку о несудимости из своей страны.', s: 'of', u: [['Продление', G + 'servicio/obtener-una-prorroga-de-residencia-transitoria-como-nomada-digital']] },
+    rentista: { t: 'Рантье: год с продлением. Доход от вкладов, жилья или доли в компании, не меньше пяти минимальных зарплат: в декабре {ars:2032000} в месяц. Заработок от своей работы не считается.', s: 'of', u: [['Условия', G + 'servicio/obtener-una-residencia-temporaria-como-rentista'], ['Минимальная зарплата', G + 'trabajo/consejodelsalario']] },
+    smvm: { t: 'Порог для рантье растёт вместе с минимальной зарплатой. С 1 апреля 2027 пять зарплат составят {ars:2185000} в месяц.', s: 'of', u: [['Решение о зарплате', 'https://www.boletinoficial.gob.ar/detalleAviso/primera/346775/20260902']] },
+    student: { t: 'Учёба даёт временный ВНЖ на год с продлением. Нужно зачисление обычным студентом в признанное государством заведение.', s: 'of', u: [['Условия', G + 'servicio/obtener-una-residencia-temporaria-como-estudiante']] },
+    family: { t: 'Муж или жена человека с временным или постоянным ВНЖ могут получить свой ВНЖ как семья. Про семью кочевника в законе не сказано. Пункт внесён декретом, который суд признал недействительным.', s: 'con', u: [['Закон о миграции, ст. 23', LEY], ['О решении суда', FALLO]] },
+    perm: { t: 'Постоянный ВНЖ: после трёх лет временного, если больше половины срока прожить в стране. Кочевник относится к другой категории, «transitoria».', s: 'of', u: [['Вопросы и ответы', G + 'migraciones/preguntas-frecuentes-residencias']] },
+    fees: { t: 'Пошлина для стран вне Меркосур: 100 единиц UMSM за временный ВНЖ и столько же за переход из туриста в особую категорию, куда входит кочевник. Продление кочевника 40 единиц.', s: 'of', u: [['Таблица пошлин', G + 'migraciones/cuadro-tasas-migratorias']] },
+    umsm: { t: 'Сколько песо сейчас стоит одна единица UMSM.', s: 'no', u: [] },
+    // гражданство
+    citlaw: { t: 'В тексте закона: два года законной жизни подряд, без единого выезда за границу, заявление в миграционную службу.', s: 'con', u: [['Закон о гражданстве, ст. 2', CIUD], ['О решении суда', FALLO]] },
+    citcourt: { t: '30 июня 2026 избирательная палата признала недействительным декрет 366/2025, который передал гражданство миграционной службе. По сообщениям прессы, решать снова должны федеральные судьи.', s: 're', u: [['Infobae', FALLO], ['Palabras del Derecho', 'https://www.palabrasdelderecho.com.ar/articulo/6845/La-Camara-Nacional-Electoral-declaro-nulo-un-DNU-que-transferia-el-tramite-de-ciudadania-al-Poder-Ejecutivo']] },
+    citexam: { t: 'Пресса писала об обязательном экзамене: испанский, история, ценности. Его связывают со спорным декретом 366/2025.', s: 'con', u: [['iProfesional', 'https://www.iprofesional.com/legales/431280-cambios-importantes-ciudadania-argentina-hay-hacer-ahora']] },
+    citnow: { t: 'Куда подавать сейчас и дошло ли дело до Верховного суда.', s: 'no', u: [] },
+    // налоги
+    taxres: { t: 'Налоговым резидентом становятся с постоянным ВНЖ или после 12 месяцев в стране по временным разрешениям.', s: 'of', u: [['Налоговая служба ARCA', 'https://arca.gob.ar/gananciasYBienes/ganancias/conceptos-basicos/residencia.asp']] },
+    taxstart: { t: 'Статус резидента начинается со следующего месяца. Без постоянного ВНЖ можно доказывать, что жить в стране постоянно вы не собирались.', s: 'of', u: [['Закон о налоге на доходы, ст. 116', G + 'normativa/nacional/decreto-824-2019-332890/texto']] },
+    mono: { t: 'Monotributo, упрощённый налог: в низшей категории оборот до {ars:12009410} в год, взнос за услуги {ars:49527} в месяц.', s: 'of', u: [['Таблица категорий', 'https://www.afip.gob.ar/monotributo/categorias.asp']] },
+    monotop: { t: 'Верхняя граница monotributo: {ars:126610838} в год, взнос за услуги {ars:1614446} в месяц.', s: 'of', u: [['Таблица категорий', 'https://www.afip.gob.ar/monotributo/categorias.asp']] },
+    dtt: { t: 'Между Аргентиной и Россией действует договор об избежании двойного налогообложения, с 16 октября 2012.', s: 'of', u: [['Список договоров', G + 'economia/ingresospublicos/dni/cdi/vigentes']] },
+    // работа на иностранных клиентов
+    workban: { t: 'Турист и другие временные гости не могут работать за деньги без отдельного разрешения. С временным ВНЖ («temporaria») работать можно.', s: 'of', u: [['Закон о миграции, ст. 51 и 52', LEY]] },
+    monoreg: { t: 'Для monotributo нужны налоговый номер CUIT, ключ доступа и электронный адрес для налоговой. Запись бесплатная.', s: 'of', u: [['Как записаться', G + 'servicio/inscribirme-como-monotributista']] },
+    exportusd: { t: 'Бухгалтеры пишут, что валюту от зарубежных клиентов можно не менять на песо, если она пришла на свой валютный счёт в местном банке. Текст Центробанка ещё не сверяли.', s: 're', u: [['Estudio Bertora Brown', 'https://estudiobertorabrown.com.ar/blog/cobrar-del-exterior-monotributista-2026/']] },
+    nomadmono: { t: 'Может ли кочевник записаться в monotributo и должен ли он это делать.', s: 'no', u: [] },
+    // жильё и районы
+    rentfree: { t: 'Срок, валюту, залог и рост платы стороны выбирают сами. Если срок жилья для постоянной жизни не записали, он равен двум годам.', s: 'of', u: [['Декрет 70/2023, ст. 255–257', DNU70]] },
+    rentba: { t: 'Две комнаты (2 ambientes, гостиная и спальня) в столице: в среднем {ars:764485} в месяц. Это цены объявлений без мебели, второй квартал 2026.', s: 'of', u: [['Институт статистики Буэнос-Айреса', IDE]] },
+    rentfurn: { t: 'Меблированная квартира из двух комнат в столице: медиана $850 в месяц. Почти всегда включены интернет, вода, свет и газ. Данные одного агентства, декабрь 2026.', s: 're', u: [['Alternativa Rent', AMO]] },
+    rentdoc: { t: 'Посредники пишут, что иностранцу сдают по паспорту с подтверждением дохода. Вместо поручителя часто просят страховку caución.', s: 're', u: [['Roomix', 'https://roomix.ai/blog/alquilar-con-pasaporte']] },
+    // цены
+    infl: { t: 'Цены в ноябре 2026 выросли на 1,5 % за месяц и на 31,9 % за год. Суммы в песо быстро стареют.', s: 'of', u: [['Статистика INDEC', 'https://www.indec.gob.ar/uploads/informesdeprensa/ipc_12_26B18011914A.pdf']] },
+    life: { t: 'Черта бедности для молодой пары со своим жильём в столице: {ars:1020199} в месяц без аренды, ноябрь 2026. Это нижняя граница, а не комфортная жизнь.', s: 're', u: [['iProfesional, данные института статистики', VIDA]] },
+    liferent: { t: 'Черта бедности для молодой пары на съёмной квартире в столице: {ars:1201910} в месяц. При этом средняя аренда двух комнат сама стоит {ars:764485}.', s: 're', u: [['iProfesional, данные института статистики', VIDA], ['Аренда', IDE]] },
+    food: { t: 'Цены на продукты, кафе и связь по четырём городам.', s: 'no', u: [] },
+    // медицина
+    emerg: { t: 'В экстренном случае помочь обязаны любому иностранцу, с любым статусом.', s: 'of', u: [['Закон о миграции, ст. 8', LEY]] },
+    planned: { t: 'Плановая помощь в больницах национального правительства без постоянного ВНЖ: по страховке или за деньги. Правило ввёл декрет, который суд признал недействительным.', s: 'con', u: [['Закон о миграции, ст. 8', LEY], ['О решении суда', FALLO]] },
+    osde: { t: 'Частная страховка OSDE 210 для человека 30 лет: сайты называют от {ars:262456} до {ars:335835} в месяц, цена зависит от региона.', s: 'con', u: [['Prepagaya', 'https://www.prepagaya.com.ar/prepagas/osde'], ['MiObraSocial', 'https://www.miobrasocial.com.ar/medicina-prepaga/osde/210/']] },
+    chronic: { t: 'Как частные страховки берут людей с хроническими болезнями и без аргентинского удостоверения.', s: 'no', u: [] },
+    // безопасность
+    hom: { t: 'Убийства в 2025 году: 3,6 на 100 тысяч жителей. Это на 7,3 % меньше, чем в 2024.', s: 'of', u: [['Министерство безопасности', G + 'seguridad/estadisticascriminales']] },
+    homreg: { t: 'По регионам, убийства на 100 тысяч жителей: столица 2,5, провинция Кордова 2,4, Мендоса 3,2, Рио-Негро с Барилоче 3,2.', s: 'of', u: [['Отчёт за 2025, таблица 5', SNIC]] },
+    robreg: { t: 'Грабежи на 100 тысяч жителей: столица 1 878, провинция Мендоса 1 318, Кордова 1 314, Рио-Негро 763. По стране 862, за год стало меньше во всех регионах.', s: 'of', u: [['Отчёт за 2025, таблица 12', SNIC]] },
+    phones: { t: 'Экстренные номера: 911 полиция и скорая, 100 пожарные, 107 скорая в столице и части провинции Буэнос-Айрес.', s: 'of', u: [['Номера', G + 'tema/emergencias']] },
+    safebar: { t: 'Безопасность по отдельным районам внутри городов.', s: 'no', u: [] },
+    // быт
+    sube: { t: 'За городской транспорт платят картой SUBE. Для столицы с пригородами есть скидка на пересадки.', s: 'of', u: [['SUBE', G + 'sube']] },
+    cap: { t: 'Аргентинскую справку о несудимости иностранец получает по паспорту: от одного часа до пяти дней, по записи.', s: 'of', u: [['Как получить', G + 'servicio/solicitar-certificado-de-antecedentes-penales-con-documento-extranjero']] },
+    radex: { t: 'Временный ВНЖ оформляют через сайт RaDEX, затем приходят лично. Кочевник через него не подаёт: письмо в столице или визит в отделение.', s: 'of', u: [['Вопросы и ответы', G + 'migraciones/preguntas-frecuentes-residencias'], ['Кочевник', G + 'servicio/obtener-una-residencia-transitoria-como-nomada-digital']] },
+    bank: { t: 'Банковский счёт, местная связь и доставка для человека без ВНЖ.', s: 'no', u: [] },
+    // климат
+    climba: { t: 'Буэнос-Айрес: в январе от 20 до 30 °C, в июле от 7 до 15. Осадков около 1 240 мм в год.', s: 'of', u: [['Погодная служба ООН', WMO + '294']] },
+    climin: { t: 'Мендоса самая сухая из четырёх: около 235 мм осадков в год. Кордова: около 880 мм, почти все летом.', s: 'of', u: [['Мендоса', WMO + '856'], ['Кордова', WMO + '855']] },
+    climbr: { t: 'Барилоче самый холодный: в июле от −2 до 7 °C, в январе от 7 до 23. Дождь и снег чаще зимой.', s: 'of', u: [['Погодная служба ООН', WMO + '858']] },
+    season: { t: 'Времена года наоборот: январь — середина лета, июль — зима. Нормы здесь за 1981–2010 годы, последние годы могли быть теплее.', s: 'of', u: [['Погодная служба ООН', WMO + '294']] },
+    // язык
+    vos: { t: 'Вместо «tú» говорят «vos»: «vos tenés», а не «tú tienes». Буквы ll и y в столице звучат как «ш».', s: 're', u: [['Википедия', 'https://en.wikipedia.org/wiki/Rioplatense_Spanish']] },
+    transl: { t: 'Бумаги для ВНЖ на другом языке переводит аргентинский присяжный переводчик, перевод заверяет коллегия. На иностранные документы нужен апостиль или легализация.', s: 'of', u: [['Требования', G + 'servicio/obtener-una-residencia-temporaria-como-rentista']] },
+    lessons: { t: 'Бесплатные и недорогие курсы испанского для приезжих.', s: 'no', u: [] },
+    // питомцы
+    petin: { t: 'Собаке или кошке нужен международный ветеринарный сертификат. Один из языков — испанский. Он действует 60 дней.', s: 'of', u: [['Служба Senasa', G + 'node/103227']] },
+    petvac: { t: 'Прививка от бешенства должна действовать в день въезда. Первую делают минимум за 21 день. Обработка от паразитов: за 15 дней до сертификата, осмотр: за 10.', s: 'of', u: [['Служба Senasa', G + 'node/103227']] },
+    petout: { t: 'Можно ли вывезти питомца из страны отъезда: правила у каждой страны свои, узнавать у местной ветеринарной службы.', s: 'no', u: [] },
+    petrent: { t: 'С животными берут не везде: из меблированных квартир одного агентства в столице их принимают 12,4 %.', s: 're', u: [['Alternativa Rent', AMO]] }
+  };
+  // тема: ключ, название, подсказка, значок, факты
+  const T = [
+    ['visa', 'Визы и ВНЖ', 'На каком основании жить', 'doc', ['entry', 'extend', 'nomad', 'nomaddoc', 'nomadext', 'rentista', 'smvm', 'student', 'family', 'perm', 'fees', 'umsm']],
+    ['cit', 'Гражданство', 'Сколько ждать и кто решает', 'flag', ['citlaw', 'citcourt', 'citexam', 'citnow']],
+    ['tax', 'Налоги', 'Когда и сколько платить', 'tax', ['taxres', 'taxstart', 'mono', 'monotop', 'dtt']],
+    ['work', 'Работа на иностранных клиентов', 'Что разрешено и как получать деньги', 'work', ['workban', 'nomad', 'monoreg', 'exportusd', 'nomadmono']],
+    ['home', 'Жильё и районы', 'Как снимают и почём', 'home', ['rentfree', 'rentba', 'rentfurn', 'rentdoc']],
+    ['price', 'Цены', 'Сколько уходит на жизнь', 'coin', ['infl', 'life', 'liferent', 'food']],
+    ['med', 'Медицина', 'Скорая, больницы, страховка', 'med', ['emerg', 'planned', 'osde', 'chronic']],
+    ['safe', 'Безопасность', 'Цифры по регионам и номера', 'safe', ['hom', 'homreg', 'robreg', 'phones', 'safebar']],
+    ['daily', 'Быт', 'Транспорт, справки, сервисы', 'bus', ['sube', 'cap', 'radex', 'bank']],
+    ['clim', 'Климат', 'Лето, зима и дожди', 'day', ['climba', 'climin', 'climbr', 'season']],
+    ['lang', 'Язык', 'Какой здесь испанский', 'talk', ['vos', 'transl', 'lessons']],
+    ['pet', 'Питомцы', 'Как привезти собаку или кошку', 'paw', ['petin', 'petvac', 'petout', 'petrent']]
+  ];
+  const NEWS = ['citcourt', 'infl', 'smvm', 'rentfurn', 'robreg', 'life']; // «что нового»: по одному в день
+  const HOW = [ // «как остаться дольше года»
+    ['До 90 дней', 'Въезд без визы, без права работать.', 'entry'],
+    ['До 180 дней', 'Статус кочевника для работы на зарубежных клиентов.', 'nomad'],
+    ['Ещё до 180', 'Одно продление кочевника на тот же срок.', 'nomadext'],
+    ['Дальше развилка', 'Нужен временный ВНЖ: доход от вложений, учёба или работа по найму. Путь через семью спорный, он описан в теме «Визы и ВНЖ».', 'perm', LEY]
+  ];
+  // места: rent — две комнаты без мебели, песо; furn — с мебелью, доллары; clim — [ночь, день] по месяцам
+  const P = [
+    { k: 'ba', city: 1, n: 'Буэнос-Айрес', c: 'Столица, у реки Ла-Плата', rent: 764485, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 850, hom: '2,5', rob: '1 878', reg: 'столица', rain: 1237, w: '294', clim: [[20, 30], [19, 29], [18, 27], [14, 23], [11, 19], [8, 16], [7, 15], [9, 18], [10, 19], [13, 23], [16, 26], [18, 29]] },
+    { k: 'men', city: 1, n: 'Мендоса', c: 'Запад страны, у подножия Анд', rent: 833330, rd: 'сентябрь 2026', rs: 're', ru: LNA, hom: '3,2', rob: '1 318', reg: 'провинция', rain: 235, w: '856', clim: [[19, 32], [17, 31], [16, 28], [10, 23], [6, 19], [3, 16], [2, 15], [4, 18], [7, 21], [12, 26], [15, 29], [18, 32]] },
+    { k: 'cor', city: 1, n: 'Кордова', c: 'Центр страны, второй город по населению', rent: 771665, rd: 'сентябрь 2026', rs: 're', ru: LNA, hom: '2,4', rob: '1 314', reg: 'провинция', rain: 882, w: '855', clim: [[18, 29], [17, 28], [16, 27], [12, 24], [8, 21], [5, 18], [4, 18], [6, 20], [8, 22], [12, 26], [14, 28], [17, 29]] },
+    { k: 'bar', city: 1, n: 'Барилоче', c: 'Патагония, озёра и горы', rent: 1328335, rd: 'сентябрь 2026', rs: 're', ru: LNA, hom: '3,2', rob: '763', reg: 'провинция Рио-Негро', rain: 811, w: '858', clim: [[7, 23], [6, 23], [5, 20], [2, 15], [1, 10], [-1, 7], [-2, 7], [-1, 8], [0, 12], [2, 15], [4, 18], [6, 21]] },
+    { k: 'pal', n: 'Палермо', c: 'Район Буэнос-Айреса', rent: 839053, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 880 },
+    { k: 'bel', n: 'Бельграно', c: 'Район Буэнос-Айреса', rent: 814247, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 900 },
+    { k: 'rec', n: 'Реколета', c: 'Район Буэнос-Айреса', rent: 800626, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 850 },
+    { k: 'cab', n: 'Кабальито', c: 'Район Буэнос-Айреса', rent: 767392, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 820 }
+  ];
+  // дело на день: ключ, текст, тема
+  const TASKS = [
+    ['Прочитать тему «Визы и ВНЖ» и отметить своё мнение', 'visa'],
+    ['Выписать, чем можно подтвердить работу на зарубежных клиентов: договоры, письма, квитанции', 'work'],
+    ['Проверить срок действия загранпаспорта', 'visa'],
+    ['Посмотреть на карте два района и найти рядом парк, магазин и метро', 'home'],
+    ['Вписать свои суммы во вкладке «Деньги»', 'price'],
+    ['Выбрать один вопрос к миграционному юристу и записать его', 'visa'],
+    ['Узнать, как получить справку о несудимости в своей стране', 'visa'],
+    ['Посчитать разницу во времени с теми, с кем вы работаете', 'work'],
+    ['Составить список лекарств и врачей, которые нужны регулярно', 'med'],
+    ['Посмотреть прогулку по одному из четырёх городов на видео', 'clim'],
+    ['Решить, какая температура для вас уже холодно, и сравнить с Барилоче', 'clim'],
+    ['Записать три вещи, без которых переезд не имеет смысла', 'daily'],
+    ['Открыть тему «Гражданство» и отметить, важно ли оно вам', 'cit'],
+    ['Узнать, что будет с налогами в стране, откуда уезжаете', 'tax']
+  ];
+  const PHR = [
+    ['Busco un departamento amoblado para dos', 'Бу́ско ун департаме́нто амобла́до пара дос', 'Ищу меблированную квартиру на двоих'],
+    ['¿Cuánto sale?', 'Куа́нто са́ле?', 'Сколько стоит?'],
+    ['¿Me cobrás, por favor?', 'Ме кобра́с, пор фаво́р?', 'Посчитайте, пожалуйста'],
+    ['No hablo bien español todavía', 'Но а́бло бьен эспаньо́л тодави́а', 'Я пока плохо говорю по-испански'],
+    ['¿Podés hablar más despacio?', 'Поде́с абла́р мас деспа́сьо?', 'Можешь говорить медленнее?'],
+    ['¿Las expensas están incluidas?', 'Лас экспе́нсас эста́н инклуи́дас?', 'Коммунальные платежи дома включены?'],
+    ['¿Aceptan mascotas?', 'Асе́птан маско́тас?', 'С животными можно?'],
+    ['Necesito un médico', 'Несеси́то ун ме́дико', 'Мне нужен врач'],
+    ['Trabajo de forma remota', 'Траба́хо де фо́рма ремо́та', 'Я работаю удалённо'],
+    ['Tengo turno a las diez', 'Те́нго ту́рно а лас дьес', 'У меня запись на десять'],
+    ['¿Dónde queda la parada?', 'До́нде ке́да ла пара́да?', 'Где остановка?'],
+    ['¿Se puede pagar con tarjeta?', 'Се пуэ́де пага́р кон тархе́та?', 'Можно заплатить картой?'],
+    ['Yo soy de Rusia', 'Шо сой де Ру́сья', 'Я из России'],
+    ['¿Me ayudás con este trámite?', 'Ме ашуда́с кон э́сте тра́мите?', 'Поможешь мне с этим оформлением?'],
+    ['Quiero ver el departamento', 'Кье́ро бер эль департаме́нто', 'Хочу посмотреть квартиру'],
+    ['Mucho gusto', 'Му́чо гу́сто', 'Очень приятно']
+  ];
+  // план: ключ дела не менять
+  const PLAN = [
+    ['Решаем', 'Шаг 1', .2, [['p1', 'Отметить все темы вдвоём'], ['p2', 'Выбрать два города или района'], ['p3', 'Посчитать бюджет и сравнить с нынешним']]],
+    ['Выбираем основание', 'Шаг 2', .4, [['p4', 'Сверить условия кочевника, учёбы и рантье с сайтом миграционной службы'], ['p5', 'Поговорить с миграционным юристом: что делать после первого года'], ['p6', 'Собрать договоры и квитанции о доходе']]],
+    ['Собираем документы', 'Шаг 3', .7, [['p7', 'Проверить срок загранпаспортов'], ['p8', 'Заказать справки о несудимости'], ['p9', 'Узнать, на какие бумаги нужен апостиль'], ['p10', 'Если едет питомец: узнать правила вывоза и проверить прививки']]],
+    ['Готовимся', 'Шаг 4', 1, [['p11', 'Снять меблированное жильё на первый месяц'], ['p12', 'Выбрать страховку'], ['p13', 'Купить билеты'], ['p14', 'Сделать копии всех документов']]],
+    ['Прилетаем', 'Первый месяц', 0, [['p15', 'Получить аргентинскую справку о несудимости'], ['p16', 'Подать документы на статус'], ['p17', 'Завести связь и карту SUBE'], ['p18', 'Пожить в двух районах, прежде чем снимать надолго']]]
+  ];
 
-  // ---------- пример: заметка (сохраняется при каждом вводе) ----------
-  const note = $('#note');
-  note.value = store.get('note', '');
-  note.addEventListener('input', () => store.set('note', note.value));
+  // ---------- состояние: всё личное лежит только на устройстве ----------
+  const TABS = [['day', 'Сегодня'], ['fit', 'Подходит', 'Подходит ли нам'], ['map', 'Места'], ['mon', 'Деньги'], ['plan', 'План']];
+  const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const VOTE = { y: 'подходит', q: 'надо выяснить', n: 'мешает' }, MARK = { y: '✓', q: '?', n: '×' };
+  const pick = (src, keys, vals) => Object.fromEntries(Object.entries(obj(src)).filter(([k, v]) => keys.includes(k) && vals.includes(v)));
+  const cleanAns = (a) => ({
+    id: /^[\da-f]{12}$/.test(obj(a).id) ? a.id : '', name: String(obj(a).name || '').slice(0, 20),
+    v: pick(obj(a).v, T.map((t) => t[0]), ['y', 'q', 'n']), p: pick(obj(a).p, P.map((p) => p.k), ['y', 'n'])
+  });
+  let people = store.get('people', []);
+  people = [0, 1].map((i) => cleanAns(Array.isArray(people) ? people[i] : null));
+  let who = store.get('who', 0) === 1 ? 1 : 0;   // чей профиль открыт
+  if (!people[who].id) { people[who].id = uid(); store.set('people', people); }
+  let tab = 'day', open = '', seg = 'city', month = 0;
+  let daily = obj(store.get('daily', {}));       // { d: день, k: [отметки первого, отметки второго] }
+  let plan = obj(store.get('plan', {}));         // { ключ дела: true }
+  let own = store.get('own', []);                // свои дела: [{ id, t }]
+  if (!Array.isArray(own)) own = [];
+  let bud = Object.assign({ rent: 'pal', own: '', life: '1', sum: '', med: true, now: '' }, obj(store.get('budget', {})));
+  let move = obj(store.get('move', {}));         // { d: дата переезда, from: когда её вписали }
+  let fx = obj(store.get('fx', {}));             // курс: { day, buy, sell, blue, at, cb, cbd }
+
+  const FX0 = { buy: 1605, sell: 1655, blue: 1705, at: '2026-12-23', cb: 1629, cbd: '2026-12-23' }; // пока свой курс не скачался
+  const rate = () => (fx.buy > 0 ? fx : FX0);
+  const num = (n) => Math.round(n).toLocaleString('ru-RU');
+  const usd = (n) => '$' + num(n);
+  const ars = (n) => num(n) + ' песо';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fill = (t) => esc(t).replace(/\{ars:(\d+)\}/g, (_, n) => `${ars(+n)} (≈&nbsp;${usd(n / rate().buy)})`);
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const today = () => iso(new Date());
+  const ru = (s) => String(s).slice(0, 10).split('-').reverse().join('.');
+  const dayNo = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  const nameOf = (i) => people[i].name || 'Профиль ' + (i + 1);
+  const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c);
+
+  // ---------- картинки ----------
+  const I = {
+    doc: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>', flag: '<path d="M5 21V4h13l-3 4.5L18 13H5"/>',
+    tax: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', work: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+    home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9c0-3-6-3-6 0s6 3 6 6-6 3-6 0M12 5v14"/>',
+    med: '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>', safe: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+    bus: '<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 12h16M8 18v2M16 18v2"/>', talk: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
+    paw: '<path d="M8 16c0-3 2-5 4-5s4 2 4 5c0 3-2 3-4 3s-4 0-4-3z"/><path d="M5 11v1M9 6v1M15 6v1M19 11v1"/>',
+    day: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+    fit: '<path d="M4 7h9M4 12h9M4 17h6M15 16l2.5 2.5L22 13"/>', map: '<path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    plan: '<path d="M5 4v17M5 5h13l-3 4 3 4H5"/>', mon: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/>',
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
+  };
+  const ic = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${I[k]}</svg>`;
+  const tree = (x, y, r, c = '#8a5fd3') => `<path d="M${x - r * .1} ${y + r * 1.7}q${r * .1} ${-r} 0 ${-r * 1.6}h${r * .24}q${-r * .05} ${r * .7} ${r * .06} ${r * 1.6}z" fill="#5a3b46"/><circle cx="${x - r * .6}" cy="${y + r * .15}" r="${r * .62}" fill="${c}"/><circle cx="${x + r * .62}" cy="${y + r * .1}" r="${r * .6}" fill="${c}"/><circle cx="${x}" cy="${y - r * .3}" r="${r * .78}" fill="${c}"/><circle cx="${x - r * .25}" cy="${y - r * .5}" r="${r * .42}" fill="#fff" opacity=".22"/>`;
+  const house = (x, y, w, h, c, n = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x + w * .7}" y="${y}" width="${w * .3}" height="${h}" fill="#14273a" opacity=".12"/>${Array.from({ length: Math.floor(h / 19) - 1 }, (_, j) => Array.from({ length: n }, (_, i) => `<rect x="${x + w * (i + .3) / n}" y="${y + 11 + j * 19}" width="${w * .4 / n}" height="10" rx="1" fill="#fff" opacity=".75"/>`).join('')).join('')}`;
+  const sunny = (x, y, r) => `<g transform="translate(${x} ${y})">${Array.from({ length: 16 }, (_, i) => `<path transform="rotate(${i * 22.5})" d="M-4 ${-r - 2}L0 ${-r * (i % 2 ? 1.6 : 2)}L4 ${-r - 2}z" fill="#ffbf1f"/>`).join('')}<circle r="${r}" fill="#ffd154"/></g>`;
+  const obelisk = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 0L-9-180L0-198L9-180L16 0z" fill="#fff"/><path d="M0-198L9-180L16 0H0z" fill="#cfe3f0"/><rect x="-3" y="-166" width="6" height="10" fill="#14273a"/></g>`;
+  const heroPic = () => {
+    let far = '', road = '', near = '';
+    for (let i = -1; i < 4; i++) { const x = i * 480; far += `<path transform="translate(${x} 0)" d="M0 300V232h34v-22h40v30h30v-46h36v58h28v-28h42v76H480v-60h-42v-18h-36v24h-30v-44h-44v32h-34v66z" fill="#a9d6ef"/>`; road += `<path d="M${x + 20} 362h46M${x + 106} 362h46M${x + 192} 362h46M${x + 278} 362h46M${x + 364} 362h46" stroke="#fff" stroke-width="5"/>`; }
+    near = [0, 480, -480, 960, -960].map((x) => `<g transform="translate(${x + 480} 0)">${house(18, 218, 58, 110, '#f2a48b')}${house(84, 206, 54, 122, '#fbe3b4')}${house(338, 206, 60, 122, '#f6c5a5')}${house(406, 226, 62, 102, '#fbe3b4')}${tree(42, 268, 34)}${tree(166, 276, 29, '#9a72de')}${tree(312, 276, 30, '#9a72de')}${tree(446, 264, 36)}</g>`).join('');
+    return `<svg class="pic" viewBox="-480 0 2400 400" role="img" aria-label="Обелиск и цветущие жакаранды в Буэнос-Айресе"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#74c3f0"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient></defs><rect x="-480" width="2400" height="400" fill="url(#g)"/>${sunny(872, 150, 24)}${far}<path d="M-480 322H1920v80H-480z" fill="#3c4f60"/>${near}${obelisk(722, 330, .92)}<path d="M-480 322H1920v7H-480z" fill="#e9dcc3"/>${road}<g transform="translate(790 312)"><rect width="104" height="42" rx="8" fill="#a3193f"/><rect y="25" width="104" height="8" fill="#ffbf1f"/><g fill="#d8f1ff"><rect x="8" y="7" width="18" height="14" rx="2"/><rect x="31" y="7" width="18" height="14" rx="2"/><rect x="54" y="7" width="18" height="14" rx="2"/><path d="M78 7h16q5 0 5 5v9H78z"/></g><g fill="#14273a"><circle cx="24" cy="43" r="9"/><circle cx="82" cy="43" r="9"/></g></g></svg>`;
+  };
+  const G1 = '#6fae6c', G2 = '#9a72de';
+  const art = (k) => {
+    const sky = (a, b) => `<rect width="400" height="210" fill="${a}"/><circle cx="318" cy="56" r="24" fill="${b}"/>`;
+    const W = {
+      ba: () => sky('#8fd0f2', '#ffd154') + house(20, 76, 58, 110, '#fbe3b4') + house(84, 100, 46, 86, '#f2a48b') + house(272, 92, 52, 94, '#f6c5a5') + house(330, 70, 52, 116, '#fff') + '<path d="M0 182h400v28H0z" fill="#3c4f60"/>' + obelisk(200, 184, .8) + tree(150, 142, 24) + tree(248, 142, 24, G2),
+      pal: () => sky('#a8dcf6', '#ffd154') + house(30, 72, 70, 110, '#f2a48b') + house(108, 96, 60, 90, '#fff') + house(286, 84, 78, 100, '#fbe3b4') + '<path d="M0 176h400v34H0z" fill="#7fb87a"/><path d="M180 210q20-24 90-34h40q-50 10-60 34z" fill="#e9dcc3"/>' + tree(196, 128, 34) + tree(256, 136, 26, G2) + tree(22, 140, 24, G2) + tree(382, 136, 26),
+      bel: () => sky('#c9ecfb', '#ffbf1f') + house(14, 62, 66, 124, '#fbe3b4') + house(318, 52, 70, 134, '#f6c5a5') + '<path d="M0 182h400v28H0z" fill="#8a97a3"/><g fill="#c0263d"><path d="M122 92h12v92h-12zM266 92h12v92h-12z"/><rect x="112" y="98" width="176" height="14"/></g><path d="M92 96q22-4 32-24h152q10 20 32 24z" fill="#1f7f78"/><rect x="170" y="116" width="60" height="16" rx="3" fill="#ffbf1f"/>' + tree(94, 142, 20, G1) + tree(304, 142, 20, G1),
+      rec: () => sky('#bfe6fa', '#ffd154') + house(24, 60, 92, 126, '#fff', 4) + '<path d="M20 60q50-34 100 0z" fill="#6e8296"/>' + house(270, 50, 104, 136, '#f4ead6', 4) + '<path d="M266 50q56-36 112 0z" fill="#6e8296"/><path d="M0 182h400v28H0z" fill="#7fb87a"/>' + tree(160, 130, 32) + tree(226, 136, 28, G1),
+      cab: () => sky('#bfe6fa', '#ffd154') + house(20, 84, 60, 100, '#f6c5a5') + house(86, 58, 52, 126, '#fff') + house(252, 70, 56, 114, '#f2a48b') + house(314, 92, 66, 92, '#fbe3b4') + '<path d="M0 180h400v30H0z" fill="#7fb87a"/><ellipse cx="196" cy="194" rx="86" ry="13" fill="#79c6ea"/>' + tree(168, 128, 26, G1) + tree(224, 124, 28, '#8dc487'),
+      men: () => sky('#ffd9a8', '#fff1c4') + '<path d="M0 150L70 62l40 44L176 34l66 82 46-42 112 82v60H0z" fill="#7f8fbf"/><path d="M176 34l28 35-18-4-12 13-16-20zM70 62l20 23-16-2-12 10-10-10z" fill="#fff"/><path d="M0 142q200-34 400 6v62H0z" fill="#b5803f"/>' + Array.from({ length: 9 }, (_, i) => `<path d="M${200 + (i - 4) * 16} 134L${200 + (i - 4) * 74} 212" stroke="#4f8a4a" stroke-width="9" stroke-dasharray="7 4"/>`).join(''),
+      cor: () => sky('#b7e2f8', '#ffbf1f') + house(12, 96, 54, 90, '#f2a48b') + house(336, 86, 54, 100, '#f6c5a5') + '<path d="M96 184v-74h40V70l16-22 16 22v30q32-42 64 0V70l16-22 16 22v40h40v74z" fill="#f4dfb8"/><path d="M168 100q32-42 64 0z" fill="#c98b52"/><g fill="#7d5a3a"><path d="M184 184v-34q16-20 32 0v34zM144 78h16v18h-16zM240 78h16v18h-16z"/></g><path d="M0 182h400v28H0z" fill="#d6b98c"/>' + tree(80, 146, 20) + tree(322, 146, 20),
+      bar: () => sky('#9fd2ef', '#fff1c4') + '<path d="M0 140L80 50l44 48 72-74 76 88 52-46 76 74v70H0z" fill="#5d7fa6"/><path d="M196 24l36 42-22-6-14 16-18-18-12 0zM80 50l22 24-18-2-10 12-14-12z" fill="#fff"/><path d="M0 138q100-16 200-2t200-4v78H0z" fill="#2f7fb0"/><path d="M40 160h70M160 172h110M300 156h60" stroke="#9fd6f3" stroke-width="4"/>' + [14, 44, 352, 384].map((x, i) => `<path d="M${x} ${96 + i % 2 * 12}l22 46h-12l16 36h-52l16-36h-12z" fill="#23614f"/>`).join('') + '<path d="M246 146v-20l18-15 18 15v20z" fill="#a4643a"/>'
+    };
+    return `<svg viewBox="0 0 400 210" aria-hidden="true">${W[k]()}</svg>`;
+  };
+
+  // ---------- куски экрана ----------
+  const tag = (s) => `<span class="tag ${s}"><i></i>${ST[s]}</span>`;
+  const link = ([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  const src = (f) => `<div class="src">${tag(f.s)}${f.u.map(link).join('')}${f.s === 'no' ? '' : `<span class="muted">проверено ${f.d || D}</span>`}</div>`;
+  const factBox = (k, cls) => `<div class="${cls || 'fact'}"><p>${fill(F[k].t)}</p>${src(F[k])}</div>`;
+  const whoBar = () => `<div class="who" role="group" aria-label="Чей профиль открыт">${[0, 1].map((i) => `<button type="button" data-a="who" data-v="${i}" aria-pressed="${who === i}">${esc(nameOf(i))}</button>`).join('')}</div>`;
+  const gear = `<button type="button" class="gear" data-a="set" aria-label="Настройки">${ic('gear')}</button>`;
+  const top = (t) => `<div class="top"><h1>${t}</h1>${gear}</div>`;
+  const chk = '<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5l4 4L14 4"/></svg></i>';
+  const step = (a, k, t, on) => `<button type="button" class="step" data-a="${a}" data-v="${k}" aria-pressed="${!!on}">${chk}<span>${esc(t)}</span></button>`;
+  const marks = () => { const k = daily.d === today() && Array.isArray(daily.k) ? daily.k : []; return [0, 1].map((i) => (Array.isArray(k[i]) ? k[i] : [])); };
+  const daysLeft = () => (/^\d{4}-\d\d-\d\d$/.test(move.d) ? Math.round((new Date(move.d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5) : null);
+  const fxCard = () => {
+    const r = rate();
+    return `<div class="card"><p class="muted">Доллар сегодня</p><p class="big" id="fx">${num(r.buy)} песо</p><p style="margin-top:8px">Столько официально дают за доллар. Продают за ${num(r.sell)}, уличный курс «блю» ${num(r.blue)}.${r.cb ? ` Центробанк: ${num(r.cb)} на ${ru(r.cbd)}.` : ''}</p><div class="src">${tag('re')}${link(['DolarApi', 'https://dolarapi.com'])}${r.cb ? tag('of') + link(['Центробанк', 'https://www.bcra.gob.ar/apis-banco-central/']) : ''}<span class="muted">${fx.day === today() ? 'обновлено сегодня' : 'курс от ' + ru(r.at)}</span></div></div>`;
+  };
+
+  // мнение другого человека видно только после своего
+  const pair = (kind, k) => { const me = people[who][kind][k] || '', ot = people[1 - who][kind][k] || ''; return { me, ot, both: !!(me && ot), same: !!me && me === ot }; };
+  const dots = (k) => {
+    const r = pair('v', k), a = [];
+    a[who] = r.me; a[1 - who] = r.both ? r.ot : '';
+    const say = (i) => `${nameOf(i)}: ${a[i] ? VOTE[a[i]] : i !== who && r.ot ? 'ответ скрыт' : 'нет ответа'}`;
+    return `<span class="dots" role="img" aria-label="${esc(say(0) + ', ' + say(1))}">${[0, 1].map((i) => `<i class="${a[i]}">${a[i] ? MARK[a[i]] : i !== who && r.ot ? '•' : ''}</i>`).join('')}</span>`;
+  };
+  const otherSay = (r) => {
+    const n = esc(nameOf(1 - who));
+    if (!r.ot) return '';
+    if (!r.me) return `<p class="other muted">${n}: ответ есть. Он откроется, когда ответите вы.</p>`;
+    return `<p class="other">${r.same ? 'Мнения совпали.' : `${n}: ${VOTE[r.ot]}. Есть что обсудить.`}</p>`;
+  };
+
+  const V = {
+    day() {
+      const n = dayNo(), m = marks()[who], news = NEWS[n % NEWS.length];
+      const all = Object.keys(F).filter((k) => F[k].s !== 'no' && k !== news), fact = all[(n * 7) % all.length];
+      const [task, topic] = TASKS[n % TASKS.length], ph = PHR[n % PHR.length], left = daysLeft(), done = [1, 2, 3, 4].filter((i) => m.includes(i)).length;
+      const date = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<header class="hero">${heroPic()}<div class="say"><div><h1>Переезд в&nbsp;Аргентину</h1><p>${date[0].toUpperCase() + date.slice(1)}${left > 0 ? `<br>${left} ${plural(left, 'день', 'дня', 'дней')} до переезда` : ''}</p></div>${gear}</div>${whoBar()}</header>
+<div class="row" style="margin:22px 0 4px"><div class="bar grow"><b style="width:${done * 25}%"></b></div><b>${done === 4 ? 'На сегодня всё' : done + ' из 4'}</b></div>
+<div class="cols"><section><h2>Что нового</h2>${fxCard()}${factBox(news, 'card line')}${step('mark', 1, 'Новости посмотрели', m.includes(1))}</section>
+<section><h2>Факт дня</h2>${factBox(fact, 'card sun')}${step('mark', 2, 'Факт прочитали', m.includes(2))}</section>
+<section><h2>Дело на сегодня</h2><div class="card">${step('mark', 3, task, m.includes(3))}<button type="button" class="btn ghost" data-a="go" data-v="${topic}">Открыть тему</button></div></section>
+<section><h2>Фраза</h2><div class="card line"><p class="big" lang="es" style="font-size:25px">${esc(ph[0])}</p><p class="muted">${esc(ph[1])}</p><p>${esc(ph[2])}</p></div>${step('mark', 4, 'Повторили вслух', m.includes(4))}</section></div>`;
+    },
+    fit() {
+      const r = T.map(([k, t]) => ({ t, ...pair('v', k) })), both = r.filter((x) => x.both), same = both.filter((x) => x.same), diff = both.filter((x) => !x.same);
+      const by = (v) => same.filter((x) => x.me === v).length, mine = r.filter((x) => x.me).length;
+      return top('Подходит ли нам') + whoBar() + `<div><div class="card" id="sum"><p class="big">${both.length ? `Совпали в ${same.length} из ${both.length}` : `Ваших ответов: ${mine}&nbsp;из&nbsp;${T.length}`}</p>
+<p>${both.length ? `Подходит: ${by('y')}. Надо выяснить: ${by('q')}. Мешает: ${by('n')}.` : 'Откройте тему, прочитайте факты и отметьте своё мнение. Чужой ответ виден только после вашего.'}</p>${diff.length ? `<p><b>Обсудить:</b> ${diff.map((x) => esc(x.t)).join(', ')}.</p>` : ''}
+<button type="button" class="btn wide" data-a="share" style="margin-top:16px">Обменяться ответами</button></div>
+<div class="card sun"><h3 style="font-size:23px">Как остаться дольше года?</h3><p>Главный вопрос: кочевник сам к постоянному ВНЖ не ведёт.</p><ol class="way">${HOW.map(([a, b, k, u], i) => `<li><b>${i + 1}</b><div><b>${a}</b><p>${b} ${link(['Источник', u || F[k].u[0][1]])}</p></div></li>`).join('')}</ol><div class="src">${tag('of')}<span class="muted">проверено ${D}</span></div></div></div>
+<div style="margin-top:16px">${T.map(([k, t, d, i, f]) => { const x = pair('v', k); return `<details class="topic" data-k="${k}" ${open === k ? 'open' : ''}><summary><span class="ic">${ic(i)}</span><span><h3>${t}</h3><span class="muted sm">${d}</span></span>${dots(k)}</summary>${f.map((y) => factBox(y)).join('')}<div class="vote" role="group" aria-label="Ваше мнение: ${esc(t)}">${[['y', 'Подходит'], ['q', 'Выяснить'], ['n', 'Мешает']].map(([a, b]) => `<button type="button" class="pill" data-a="vote" data-k="${k}" data-v="${a}" aria-pressed="${x.me === a}">${b}</button>`).join('')}</div>${otherSay(x)}</details>`; }).join('')}</div>`;
+    },
+    map() {
+      const m = P.filter((p) => { const r = pair('p', p.k); return r.same && r.me === 'y'; }).map((p) => p.n), L = P.filter((p) => !!p.city === (seg === 'city')), MN = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+      const clim = (p) => `<div><p class="sm" style="margin-bottom:6px"><b>${MN[month][0].toUpperCase() + MN[month].slice(1)}:</b> ночью ${p.clim[month][0]}°, днём ${p.clim[month][1]}°</p><div class="clim" role="group" aria-label="Температура по месяцам, ${p.n}">${p.clim.map(([a, b], i) => `<button type="button" data-a="month" data-v="${i}" aria-pressed="${i === month}" aria-label="${MN[i]}: от ${a} до ${b} градусов" title="${MN[i]}: ${a}…${b} °C"><span><u style="top:${(35 - b) * 2.3}px;height:${(b - a) * 2.3}px"></u></span>${MN[i][0].toUpperCase()}</button>`).join('')}</div><p class="sm" style="margin-top:8px">Осадков ${num(p.rain)} мм в год. Нормы <span style="white-space:nowrap">1981–2010.</span></p><div class="src" style="margin-top:4px">${tag('of')}${link(['Погодная служба ООН', WMO + p.w])}</div></div>`;
+      return top('Где жить') + whoBar() + `<div class="card sun" id="match"><p>${m.length ? `Нравится обоим: <b>${m.join(', ')}</b>` : 'Отмечайте, что нравится. Совпадения появятся здесь.'}</p></div>
+<div class="vote" role="group" aria-label="Что показать">${[['city', 'Города'], ['area', 'Районы столицы']].map(([a, b]) => `<button type="button" class="pill" data-a="seg" data-v="${a}" aria-pressed="${seg === a}">${b}</button>`).join('')}</div>
+<div class="grid ${seg === 'area' ? 'four' : ''}">${L.map((p) => { const r = pair('p', p.k); return `<article class="pl">${art(p.k)}<div><div><h2>${p.n}</h2><p class="muted">${p.c}</p></div>${r.same && r.me === 'y' ? '<span class="match">Нравится обоим</span>' : ''}
+<div><p class="big">${usd(p.rent / rate().buy)}</p><p class="sm">${ars(p.rent)} в месяц. Две комнаты без мебели, средняя цена объявлений, ${p.rd}.</p><div class="src" style="margin-top:4px">${tag(p.rs)}${link(['Цены', p.ru])}</div>${p.furn ? `<p class="sm">С мебелью около <b>${usd(p.furn)}</b>.</p><div class="src" style="margin-top:4px">${tag('re')}${link(['Агентство, декабрь 2026', AMO])}</div>` : p.city ? `<p class="sm">С мебелью:</p><div class="src" style="margin-top:4px">${tag('no')}</div>` : ''}</div>
+${p.clim ? clim(p) + `<div><p class="sm">На 100 тысяч жителей за 2025 год: убийств ${p.hom}, грабежей ${p.rob} (${p.reg}).</p><div class="src" style="margin-top:4px">${tag('of')}${link(['Отчёт', SNIC])}</div></div>` : `<div><p class="sm">Безопасность и быт района:</p><div class="src" style="margin-top:4px">${tag('no')}</div></div>`}
+${r.ot && !r.me ? `<p class="sm muted">${esc(nameOf(1 - who))}: ответ есть. Он откроется после вашего.</p>` : r.both && !r.same ? `<p class="sm"><b>${esc(nameOf(1 - who))}: ${r.ot === 'y' ? 'нравится' : 'не наше'}.</b></p>` : ''}
+<div class="two"><button type="button" class="pill" data-a="pl" data-k="${p.k}" data-v="n" aria-pressed="${r.me === 'n'}">Не наше</button><button type="button" class="pill" data-a="pl" data-k="${p.k}" data-v="y" aria-pressed="${r.me === 'y'}">Нравится</button></div></div></article>`; }).join('')}</div>
+<p class="sm muted" style="margin-top:18px">Цены в песо пересчитаны по курсу ${num(rate().buy)} за доллар. Проверено ${D}.</p>`;
+    },
+    mon() {
+      const rents = P.flatMap((p) => [p.furn && [p.k, `${p.n}, с мебелью`, p.furn], [p.k + '-u', `${p.n}, без мебели`, p.rent / rate().buy]].filter(Boolean));
+      const LIFE = 1020199, lifes = [['1', 'Минимум', 1], ['1.5', 'Минимум × 1,5', 1.5], ['2', 'Минимум × 2', 2]];
+      const pos = (x) => Math.max(0, Math.min(1e6, parseFloat(x) || 0));
+      const rs = bud.rent === 'own' ? pos(bud.own) : (rents.find((x) => x[0] === bud.rent) || rents[0])[2];
+      const lf = bud.life === 'own' ? pos(bud.sum) : LIFE * (lifes.find((x) => x[0] === bud.life) || lifes[0])[2] / rate().buy;
+      const md = bud.med ? 2 * 335835 / rate().buy : 0, sum = rs + lf + md, now = pos(bud.now), mx = Math.max(sum, now, 1);
+      const X = [['Жильё', rs, '--c1'], ['Еда, транспорт, жизнь', lf, '--c2'], ['Страховка на двоих', md, '--c3']];
+      return top('Бюджет на двоих') + `<div class="cols"><div><div class="card"><p class="big" style="font-size:44px" id="total">${usd(sum)}</p><p class="muted">в месяц, ${ars(sum * rate().buy)}</p><div class="st" aria-hidden="true">${X.filter((x) => x[1] > 0).map((x) => `<b style="flex:${x[1]} 1 0;background:var(${x[2]})"></b>`).join('')}</div><div class="leg">${X.map((x) => `<i style="background:var(${x[2]})"></i><span>${x[0]}</span><b>${usd(x[1])}</b>`).join('')}</div></div>
+<div class="card line">${now ? `<h3>${sum > now + .5 ? `Дороже, чем сейчас, на ${usd(sum - now)}` : sum < now - .5 ? `Дешевле, чем сейчас, на ${usd(now - sum)}` : 'Столько же, сколько сейчас'}</h3><div class="cmp"><span>Аргентина: ${usd(sum)}</span><div style="width:${sum / mx * 100}%"></div><span>Сейчас: ${usd(now)}</span><div style="width:${now / mx * 100}%;background:var(--muted)"></div></div>` : '<p>Впишите, сколько уходит сейчас, и появится сравнение.</p>'}
+<label for="now">Сейчас уходит, $ в месяц</label><input type="number" id="now" data-b="now" inputmode="decimal" min="0" value="${esc(bud.now)}"></div></div>
+<div><label for="rent" style="margin-top:0">Жильё, две комнаты</label><select id="rent" data-b="rent">${rents.map((x) => `<option value="${x[0]}" ${x[0] === bud.rent ? 'selected' : ''}>${x[1]}, ${usd(x[2])}</option>`).join('')}<option value="own" ${bud.rent === 'own' ? 'selected' : ''}>Своя сумма</option></select>${bud.rent === 'own' ? `<label for="own">Жильё, $ в месяц</label><input type="number" id="own" data-b="own" inputmode="decimal" min="0" value="${esc(bud.own)}">` : ''}
+<p class="lab" id="ll">Жизнь без аренды</p><div class="vote" style="padding:0" role="group" aria-labelledby="ll">${lifes.concat([['own', 'Своя сумма']]).map((x) => `<button type="button" class="pill" data-a="life" data-v="${x[0]}" aria-pressed="${bud.life === x[0]}">${x[1]}</button>`).join('')}</div>${bud.life === 'own' ? `<label for="life">Жизнь без аренды, $ в месяц</label><input type="number" id="life" data-b="sum" inputmode="decimal" min="0" value="${esc(bud.sum)}">` : '<p class="sm muted" style="margin-top:10px">Минимум: черта бедности для пары в столице. Множители наши, это запас, а не статистика.</p>'}
+<label class="chk"><input type="checkbox" data-b="med" ${bud.med ? 'checked' : ''}>Частная страховка, ${usd(2 * 335835 / rate().buy)}</label><p class="sm muted">По верхней из найденных цен для возраста 30 лет. Для старших дороже.</p></div></div>
+<h2>Откуда цифры</h2><div class="cols">${['life', 'rentba', 'rentfurn', 'osde', 'infl'].map((k) => factBox(k)).join('')}</div>${fxCard()}`;
+    },
+    plan() {
+      const keys = PLAN.flatMap((g) => g[3].map((x) => x[0])).concat(own.map((x) => x.id)), n = keys.filter((k) => plan[k]).length, left = daysLeft();
+      const when = (g) => { if (!(left > 0) || !g[2]) return g[1]; const a = new Date(move.from + 'T12:00'), b = new Date(move.d + 'T12:00'), t = new Date(+a + (b - a) * g[2]); return `${g[1]}, до ${t.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })}`; };
+      return top('План') + `<div class="row"><div class="bar grow"><b style="width:${n / keys.length * 100}%"></b></div><b>${n} из ${keys.length}</b></div>
+<div class="card line" style="margin-top:20px"><label for="move" style="margin-top:0">Дата переезда</label><input type="date" id="move" value="${esc(move.d || '')}"><p class="sm muted" style="margin-top:10px">${left > 0 ? `Осталось ${left} ${plural(left, 'день', 'дня', 'дней')}. Сроки шагов посчитаны от этой даты.` : 'Впишите дату, и у шагов появятся сроки. Она останется только на этом устройстве.'}</p></div>
+<div class="cols">${PLAN.map((g) => `<section><h2 style="margin-bottom:2px">${g[0]}</h2><p class="muted" style="margin-bottom:10px">${when(g)}</p><div class="card" style="padding-top:10px;padding-bottom:10px">${g[3].map(([k, t]) => step('plan', k, t, plan[k])).join('')}</div></section>`).join('')}
+<section><h2 style="margin-bottom:10px">Свои дела</h2><div class="card line">${own.map((x) => `<div class="row">${step('plan', esc(x.id), x.t, plan[x.id])}<button type="button" data-a="drop" data-v="${esc(x.id)}" aria-label="Убрать: ${esc(x.t)}" style="flex:none;width:44px;font-size:26px">×</button></div>`).join('')}<label for="add" ${own.length ? '' : 'style="margin-top:0"'}>Новое дело</label><input type="text" id="add" value="${esc(store.get('draft', ''))}" maxlength="120" enterkeyhint="done"><button type="button" class="btn wide" data-a="add" style="margin-top:12px">Добавить</button></div></section></div>`;
+    }
+  };
+
+  function draw(keep) {
+    const y = window.scrollY;
+    $('#m').innerHTML = V[tab]();
+    $('#n').innerHTML = TABS.map(([k, t, full]) => `<button type="button" data-a="tab" data-v="${k}" ${full ? `aria-label="${full}"` : ''} ${tab === k ? 'aria-current="page"' : ''}>${ic(k)}<span>${t}</span></button>`).join('');
+    window.scrollTo({ top: keep ? y : 0, behavior: 'instant' });
+  }
+  // перерисовать и вернуть фокус на ту же кнопку: иначе с клавиатуры и VoiceOver он теряется
+  function redraw() {
+    const a = document.activeElement, sel = a && a.dataset && a.dataset.a ? ['a', 'k', 'v'].filter((x) => a.dataset[x] !== undefined).map((x) => `[data-${x}="${CSS.escape(a.dataset[x])}"]`).join('') : '';
+    draw(true);
+    const b = sel && $('#m ' + sel);
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  // ---------- обмен ответами: код в мессенджере, без сервера ----------
+  const CODE = /PEREEZD1\.([\w-]+)/;
+  const pack = (o) => 'PEREEZD1.' + btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)), (b) => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unpack = (s) => {
+    try {
+      const m = CODE.exec(String(s).replace(/\s+/g, ' '));
+      const a = cleanAns(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))));
+      return a.id ? a : null;
+    } catch (e) { return null; }
+  };
+  const myCode = () => pack(people[who]);
+  function shareBox(msg) {
+    const n = Object.keys(people[who].v).length + Object.keys(people[who].p).length;
+    $('#dlg').innerHTML = `<div class="row"><h2 class="grow" style="margin:0">Обменяться ответами</h2><button type="button" class="gear" data-a="close" aria-label="Закрыть" style="font-size:28px">×</button></div>
+<p style="margin-top:14px">Каждый отвечает на своём устройстве. Отправьте свой код, а полученный вставьте ниже. Внутри кода имя профиля и ваши отметки, на сервер приложения ничего не уходит.</p>
+<button type="button" class="btn wide" data-a="send" style="margin-top:18px">Отправить мои ответы (${n})</button>
+<label for="code">Код другого человека</label><textarea id="code" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Вставьте сообщение целиком"></textarea>
+<p id="codemsg" role="status" style="margin-top:10px">${msg || ''}</p><button type="button" class="btn ghost wide" data-a="take" style="margin-top:12px">Принять ответы</button>`;
+    if (!$('#dlg').open) $('#dlg').showModal();
+  }
+  let sure = ''; // код, который заменит чужие ответы: спрашиваем один раз
+  function take() {
+    const a = unpack($('#code').value), say = (t) => { $('#codemsg').textContent = t; }, o = people[1 - who];
+    if (!a) return say('Код не читается. Скопируйте сообщение целиком.');
+    if (a.id === people[who].id) return say('Это ваш собственный код. Нужен код другого человека.');
+    const has = Object.keys(o.v).length + Object.keys(o.p).length > 0;
+    if (has && o.id !== a.id && sure !== a.id) { sure = a.id; return say(`В профиле «${nameOf(1 - who)}» на этом устройстве уже есть ответы. Нажмите «Принять ответы» ещё раз, чтобы заменить их.`); }
+    sure = '';
+    people[1 - who] = a;
+    store.set('people', people);
+    $('#dlg').close();
+    tab = 'fit'; store.set('tab', tab);
+    draw();
+    toast('Ответы приняты');
+  }
+  async function send() {
+    const text = 'Мои ответы для приложения «Переезд». Скопируйте сообщение целиком и вставьте в приложении: «Подходит» → «Обменяться ответами».\n\n' + myCode();
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('Код скопирован'); if ($('#codemsg')) $('#codemsg').textContent = 'Код скопирован, отправьте его в мессенджере.'; }
+    catch (e) { $('#code').value = text; $('#code').select(); $('#codemsg').textContent = 'Скопировать сам не смог: код в поле выше, скопируйте его.'; }
+  }
+
+  // ---------- настройки ----------
+  function setSettings(on) {
+    const s = $('#set');
+    if (!on) { s.close(); return; }
+    [0, 1].forEach((i) => { $('#name' + i).value = people[i].name; });
+    s.showModal();
+  }
+  [0, 1].forEach((i) => $('#name' + i).addEventListener('input', (e) => { people[i].name = e.target.value.slice(0, 20); store.set('people', people); }));
+  $('#set').addEventListener('close', () => draw(true));
+  // нажали мимо окна — закрыть
+  document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) d.close(); } }));
+
+  // ---------- нажатия ----------
+  const toggle = (o, k, v) => { if (o[k] === v) delete o[k]; else o[k] = v; };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    const { a, v, k } = b.dataset;
+    if (a === 'tab') { tab = v; store.set('tab', tab); draw(); return; }
+    if (a === 'go') { tab = 'fit'; open = v; store.set('tab', tab); draw(); const t = $(`[data-k="${v}"]`); if (t) t.scrollIntoView({ block: 'start' }); return; }
+    if (a === 'set') { setSettings(true); return; }
+    if (a === 'close') { b.closest('dialog').close(); return; }
+    if (a === 'share') { shareBox(); return; }
+    if (a === 'send') { send(); return; }
+    if (a === 'take') { take(); return; }
+    if (a === 'who') { who = +v; if (!people[who].id) { people[who].id = uid(); store.set('people', people); } store.set('who', who); }
+    if (a === 'vote') { toggle(people[who].v, k, v); store.set('people', people); }
+    if (a === 'pl') { toggle(people[who].p, k, v); store.set('people', people); }
+    if (a === 'seg') seg = v;
+    if (a === 'month') month = +v;
+    if (a === 'mark') { const m = marks(), i = +v; m[who] = m[who].includes(i) ? m[who].filter((x) => x !== i) : m[who].concat(i); daily = { d: today(), k: m }; store.set('daily', daily); }
+    if (a === 'plan') { if (plan[v]) delete plan[v]; else plan[v] = true; store.set('plan', plan); }
+    if (a === 'life') { bud.life = v; store.set('budget', bud); }
+    if (a === 'add') { addOwn(); return; }
+    if (a === 'drop') { own = own.filter((x) => x.id !== v); delete plan[v]; store.set('own', own); store.set('plan', plan); }
+    redraw();
+  });
+  function addOwn() {
+    const t = $('#add').value.trim();
+    if (!t) { $('#add').focus(); return; }
+    own.push({ id: 'o' + uid(), t: t.slice(0, 120) });
+    store.set('own', own); store.del('draft');
+    draw(true);
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'add') { e.preventDefault(); addOwn(); } });
+  document.addEventListener('input', (e) => {
+    const b = e.target.dataset.b;
+    if (b) { bud[b] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; store.set('budget', bud); }
+    if (e.target.id === 'add') store.set('draft', e.target.value);
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'move') { move = e.target.value ? { d: e.target.value, from: today() } : {}; store.set('move', move); }
+    else if (!e.target.dataset.b) return;
+    setTimeout(() => { const id = document.activeElement && document.activeElement.id; draw(true); if (id && $('#' + id)) $('#' + id).focus({ preventScroll: true }); }, 0);
+  });
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.matches || !d.matches('details.topic')) return;
+    if (d.open) { open = d.dataset.k; document.querySelectorAll('details.topic[open]').forEach((x) => { if (x !== d) x.open = false; }); }
+    else if (open === d.dataset.k) open = '';
+  }, true);
+
+  // ---------- курс песо: сам, один раз в день ----------
+  const jget = async (u) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+  };
+  let fxBusy = false, fxTry = 0;
+  async function fxLoad() {
+    if (fx.day === today() || fxBusy || navigator.onLine === false || Date.now() - fxTry < 60000) return;
+    fxBusy = true; fxTry = Date.now();
+    const [a, c] = await Promise.allSettled([jget('https://dolarapi.com/v1/dolares'), jget('https://api.bcra.gob.ar/estadisticascambiarias/v1.0/Cotizaciones/USD?limit=10')]);
+    fxBusy = false;
+    const next = { ...rate() }, good = (x) => typeof x === 'number' && x > 0 && x < 1e7;
+    if (a.status === 'fulfilled' && Array.isArray(a.value)) {
+      const of = obj(a.value.find((x) => obj(x).casa === 'oficial')), bl = obj(a.value.find((x) => obj(x).casa === 'blue'));
+      if (good(of.compra) && good(of.venta)) { next.buy = of.compra; next.sell = of.venta; next.at = String(of.fechaActualizacion).slice(0, 10); next.day = today(); if (good(bl.venta)) next.blue = bl.venta; }
+    }
+    if (c.status === 'fulfilled') {
+      const r = obj(Array.isArray(obj(c.value).results) ? c.value.results[0] : null), x = obj(Array.isArray(r.detalle) ? r.detalle[0] : null);
+      if (good(x.tipoCotizacion) && /^\d{4}-\d\d-\d\d$/.test(r.fecha)) { next.cb = x.tipoCotizacion; next.cbd = r.fecha; }
+    }
+    if (next.day !== today()) return; // не вышло — остаётся прежний курс с его датой
+    fx = next; store.set('fx', fx);
+    if (!isBusy()) draw(true);
+  }
+
+  // ---------- первый экран ----------
+  if (TABS.some((x) => x[0] === store.get('tab', 'day'))) tab = store.get('tab', 'day');
+  draw();
+  let shown = today();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (shown !== today()) { shown = today(); if (!isBusy()) draw(true); }
+    fxLoad();
+  });
+  window.addEventListener('online', fxLoad);
+  setTimeout(fxLoad, 0);
 
   // ---------- что приложение сообщает обновлению ----------
-  // Обе настройки — до блока «обновление в фоне» и после того, как первый экран нарисован.
-
-  // Обновляться сейчас нельзя? Вернуть true, пока идёт заставка или тест, открыто окно, играет звук, не сохранена форма…
-  // Курсор в поле ввода учитывается и без этого.
-  window.appBusy = window.appBusy || (() => false);
-
-  // Свой экран: save — что запомнить перед обновлением, restore — вернуть это в новой версии.
-  // Прокрутка страницы, адрес и всё из store сохраняются и без этого. Пример для приложения со вкладками:
-  //   window.appScreen = { save: () => ({ tab }), restore: (s) => { if (TABS.includes(s.tab)) showTab(s.tab); } };
-  window.appScreen = window.appScreen || { save: () => null, restore: () => {} };
+  window.appBusy = () => !!document.querySelector('dialog[open]');
+  window.appScreen = {
+    save: () => ({ tab, open, seg, month }),
+    restore: (s) => {
+      if (TABS.some((x) => x[0] === s.tab)) tab = s.tab;
+      if (T.some((x) => x[0] === s.open)) open = s.open;
+      if (s.seg === 'area') seg = 'area';
+      if (Number.isInteger(s.month) && s.month >= 0 && s.month < 12) month = s.month;
+      draw();
+    }
+  };
 
   // ---------- обновление в фоне ----------
   // Новую версию скачивает sw.js, пока приложением пользуются: ничего не показываем и не перезагружаем под пальцами.
