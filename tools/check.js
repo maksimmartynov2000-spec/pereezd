@@ -87,6 +87,40 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   put('/', 1);
   const url = origin + '/';
 
+  const land = (p) => p.evaluate(() => { const s = document.querySelector('#splash'); if (s) s.click(); }); // закрыть заставку
+
+  // ---------- иконка и заставка ----------
+  console.log('Иконка и заставка:');
+  {
+    const png = fs.readFileSync(path.join(ROOT, 'icon.png'));
+    ok(png.readUInt32BE(16) === 180 && png.readUInt32BE(20) === 180 && png[25] === 2, 'icon.png — 180×180, без прозрачности');
+    ok(/<link rel="apple-touch-icon" href="icon\.png">/.test(PAGE), 'иконка указана для экрана «Домой»');
+    const start = async (o, u = url) => {
+      const c = await browser.newContext({ viewport: { width: 393, height: 852 }, serviceWorkers: 'block', ...o });
+      await c.route(/dolarapi|bcra/, (r) => r.abort());
+      const p = await c.newPage(); p.bad = []; p.on('pageerror', (e) => p.bad.push(String(e)));
+      await p.goto(u);
+      return p;
+    };
+    const on = (p) => p.evaluate(() => { const s = document.querySelector('#splash'); return !!s && getComputedStyle(s).display !== 'none' && !s.classList.contains('off'); });
+    const p = await start({});
+    ok(await on(p) && await p.evaluate(() => window.appBusy()), 'обычный запуск — заставка есть, обновление ждёт');
+    await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !document.querySelector('#splash') && !window.appBusy()), 'сама закрылась');
+    await p.reload(); await p.mouse.click(200, 700); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => !document.querySelector('#splash')) && await p.getAttribute('[data-a="tab"][data-v="day"]', 'aria-current') !== null, 'касание закрывает сразу и ничего под ней не нажимает');
+    const q = await start({}, url + '?app-v=1');
+    ok(!(await on(q)), 'после фонового обновления заставки нет');
+    ok(p.bad.length + q.bad.length === 0, 'без ошибок JS ' + p.bad.concat(q.bad).join('; '));
+    await p.context().close(); await q.context().close();
+    await Promise.all([['iphone15', 393, 852], ['iphone-land', 852, 393], ['ipadmini', 744, 1133], ['desktop', 1440, 900]].flatMap(([n, w, h]) => ['light', 'dark'].map(async (s) => {
+      const x = await start({ viewport: { width: w, height: h }, colorScheme: s });
+      await x.waitForTimeout(1500);
+      await x.screenshot({ path: path.join(WORK, `splash-${n}-${s}.png`) });
+      await x.context().close();
+    })));
+  }
+
   console.log('Вид:');
   for (const [name, w, h] of [['iphone15', 393, 852], ['ipadmini', 744, 1133], ['ipadmini-land', 1133, 744], ['desktop', 1440, 900]]) {
     for (const scheme of ['light', 'dark']) {
@@ -96,7 +130,8 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
       page.on('pageerror', (e) => errs.push(String(e)));
       await page.route(/dolarapi|bcra/, (r) => r.abort()); // курс проверяем отдельно, внешние сайты здесь не нужны
       await page.goto(url);
-      await page.waitForTimeout(300);
+      await land(page);
+      await page.waitForTimeout(500);
       for (const tab of await page.$$eval('[data-a="tab"]', (b) => b.map((x) => x.dataset.v))) { // каждая вкладка
         await page.click(`[data-a="tab"][data-v="${tab}"]`);
         if (tab === 'fit') await page.click('details.topic summary');
@@ -121,6 +156,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
       const p = await c.newPage(); p.bad = [];
       p.on('pageerror', (e) => p.bad.push(String(e)));
       await p.goto(url);
+      await land(p);
       return p;
     };
     const go = (p, t) => p.click(`[data-a="tab"][data-v="${t}"]`);
@@ -250,6 +286,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   await page.evaluate(() => { window.scrollTo(0, 777); window.__screen = { tab: 'третья' }; });
   const keys = await saved(page);
   put('/one/', 2);
+  await page.waitForFunction(() => !document.querySelector('#splash')); // заставка на снимок попасть не должна
   const before = await page.screenshot();
   await check(page);
   ok(await till(page, 'found', V(2)), 'новая версия скачалась');
@@ -324,8 +361,9 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   put('/fix/', 1, ['img/a.txt']); site.set('/fix/img/a.txt', 'картинка');
   let fix = await open(ctx, '/fix/');
   const FIX = 'app:/fix/:' + V(1);
+  const OWN = FILES.map((f) => '/fix/' + f.replace('./', '')).sort(); // файлы самого приложения
   const inCopy = (p) => p.evaluate(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname).sort(), FIX);
-  const filled = async (p) => { for (let i = 0; i < 30; i++) { if (eq(await inCopy(p), ['/fix/', '/fix/img/a.txt'])) return true; await p.waitForTimeout(200); } return false; };
+  const filled = async (p) => { for (let i = 0; i < 30; i++) { if (eq(await inCopy(p), [...OWN, '/fix/img/a.txt'].sort())) return true; await p.waitForTimeout(200); } return false; };
   const reopen = async (p) => { await p.close(); return open(ctx, '/fix/'); };
   const foreign = (await caches_(fix)).filter((k) => k !== FIX);
   const offline = async (on) => { down = on; await ctx.setOffline(on); };
@@ -352,7 +390,7 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
   await fix.evaluate(async (n) => (await caches.open(n)).delete('img/a.txt'), FIX);
   putPage('/fix/', 2); site.set('/fix/img/a.txt', 'картинка новой версии'); // страница на сайте уже другая, sw.js — ещё прежний
   fix = await reopen(fix); await fix.waitForTimeout(1000);
-  ok(await build(fix) === V(1) && eq(await inCopy(fix), ['/fix/']), 'на сайте другая версия — её файлы в копию не попадают');
+  ok(await build(fix) === V(1) && eq(await inCopy(fix), OWN), 'на сайте другая версия — её файлы в копию не попадают');
   put('/fix/', 2, ['img/a.txt']);
   await check(fix); await till(fix, 'found', V(2)); await vis(fix, 'hidden');
   ok(await till(fix, 'build', V(2)) && eq((await caches_(fix)).filter((k) => k.startsWith('app:/fix/')), ['app:/fix/:' + V(2)]), 'выкладка закончилась — обновилось как обычно');
