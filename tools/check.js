@@ -172,6 +172,8 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     const go = (p, t) => p.click(`[data-a="tab"][data-v="${t}"]`);
     const vote = (p, k, v) => p.evaluate(([k, v]) => document.querySelector(`[data-a="vote"][data-k="${k}"][data-v="${v}"]`).click(), [k, v]);
     const text = (p, s) => p.textContent(s);
+    // после выбора в списке и галочки страница перерисовывается не сразу: ждём нужный текст, а не читаем с ходу
+    const sees = (p, s, re) => p.waitForFunction(([s, src]) => { const e = document.querySelector(s); return e && new RegExp(src).test(e.textContent); }, [s, re.source], { timeout: 5000 }).then(() => true, () => false);
     const code = async (p) => {
       await p.evaluate(() => { navigator.share = (x) => { window.__sent = x.text; return Promise.resolve(); }; });
       await p.click('[data-a="share"]'); await p.click('[data-a="send"]');
@@ -207,9 +209,9 @@ const ok = (cond, what) => { console.log((cond ? '  ✓ ' : '  ✗ ') + what); i
     await go(a, 'mon');
     ok(await a.inputValue('#rent') === 'ba-d' && /1\s080/.test(await a.textContent('#rent option:checked')), 'жильё по умолчанию — по сделкам');
     await a.selectOption('#rent', 'pal');
-    ok(/Цен сделок по району нет/.test(await text(a, '#m')), 'у района без цен сделок так и написано');
-    await a.selectOption('#rent', 'own'); await a.fill('#own', '1000'); await a.click('[data-a="life"][data-v="own"]'); await a.fill('#life', '500'); await a.click('[data-b="med"]'); await a.waitForTimeout(50);
-    ok(/^\$1\s500$/.test(await text(a, '#total')), 'бюджет сложился: 1000 + 500');
+    ok(await sees(a, '#m', /Цен сделок по району нет/), 'у района без цен сделок так и написано');
+    await a.selectOption('#rent', 'own'); await a.fill('#own', '1000'); await a.click('[data-a="life"][data-v="own"]'); await a.fill('#life', '500'); await a.click('[data-b="med"]');
+    ok(await sees(a, '#total', /^\$1\s500$/), 'бюджет сложился: 1000 + 500');
     ok(a.bad.length + b.bad.length === 0, 'без ошибок JS ' + a.bad.concat(b.bad).join('; '));
 
     console.log('Курс:');
