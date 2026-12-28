@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-24·0515d300">
-<meta name="app-version" content="3">
+<meta name="app-build" content="2026-12-28·48cda3d3">
+<meta name="app-version" content="4">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -289,13 +289,13 @@
   // u — ссылки [название, адрес]; d — когда проверяли. Нет источника — статус no и никаких утверждений в тексте.
   // {ars:ЧИСЛО} в тексте превращается в песо и доллары по свежему курсу.
   // Ключи тем, фактов, мест и дел не менять: по ним хранятся ответы людей.
-  const D = '24.12.2026';
+  const D = '28.12.2026';
   const ST = { of: 'Официальный источник', re: 'По пересказам', con: 'Источники спорят', no: 'Ещё не собирали' };
   const G = 'https://www.argentina.gob.ar/', LEY = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm';
   const CIUD = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48854/texact.htm';
   const DNU70 = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/395000-399999/395521/norma.htm';
   const SNIC = 'https://cloud-snic.minseg.gob.ar/Informes/SNIC/Informe_SNIC_Nacional_2025.pdf';
-  const IDE = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/08/ir_2026_2049.pdf';
+  const IDE = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/11/ir_2026_2071.pdf';
   const AMO = 'https://www.alternativarent.com/informes/precios-alquiler-amoblado-buenos-aires/2026-12';
   const LNA = 'https://www.lanacion.com.ar/propiedades/casas-y-departamentos/cual-es-la-ciudad-argentina-con-los-alquileres-mas-baratos-en-septiembre-2026-nid19092026/';
   const WMO = 'https://worldweather.wmo.int/en/city.html?cityId=';
@@ -304,7 +304,7 @@
   const CORTE = 'https://www.infobae.com/judiciales/2026/10/07/la-corte-suprema-analizara-otro-dnu-de-javier-milei-que-modifico-el-regimen-para-otorgar-ciudadanias/';
   const AMBITO = 'https://www.ambito.com/politica/la-corte-suprema-tiene-sus-manos-otro-dnu-javier-milei-el-regimen-migratorio-n6331028';
   const IPC = 'https://www.indec.gob.ar/uploads/informesdeprensa/ipc_12_26B18011914A.pdf';
-  const VIDA = 'https://www.iprofesional.com/economia/471689-familia-portena-necesita-2-millones-no-ser-pobre-dato-preocupa-diciembre-2026';
+  const VIDA = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/12/ir_2026_2078.pdf';
   const F = {
     // визы и ВНЖ
     entry: { t: 'Россиянам виза не нужна: до 90 дней в каждые 180. Для работы или более долгой жизни нужно другое основание.', s: 'of', u: [['МИД Аргентины, 2009', 'https://www.cancilleria.gob.ar/es/actualidad/comunicados/argentina-rusia-hoy-entra-en-vigencia-la-supresion-de-visas']] },
@@ -343,21 +343,21 @@
     nomadmust: { t: 'Обязан ли кочевник вставать на налоговый учёт и по какому режиму ему платить. Разъяснения налоговой именно про кочевников не нашли.', s: 'no', u: [] },
     // жильё и районы
     rentfree: { t: 'Срок, валюту, залог и рост платы стороны выбирают сами. Если срок жилья для постоянной жизни не записали, он равен двум годам.', s: 'of', u: [['Декрет 70/2023, ст. 255–257', DNU70]] },
-    rentba: { t: 'Две комнаты (2 ambientes, гостиная и спальня) в столице: в среднем {ars:764485} в месяц. Это цены объявлений без мебели, второй квартал 2026.', s: 'of', u: [['Институт статистики Буэнос-Айреса', IDE]] },
+    rentba: { t: 'Две комнаты (2 ambientes, гостиная и спальня) в столице: в среднем {ars:800094} в месяц. Это цены объявлений без мебели, третий квартал 2026.', s: 'of', u: [['Институт статистики Буэнос-Айреса', IDE]] },
     rentfurn: { t: 'Меблированная квартира из двух комнат в столице: в объявлениях медиана $850 в месяц. Почти всегда включены интернет, вода, свет и газ. Данные одного агентства, декабрь 2026.', s: 're', u: [['Alternativa Rent', AMO]] },
     rentdeal: { t: 'Меблированные две комнаты в столице на деле сняли дороже, чем в объявлениях: медиана ноябрьских сделок $1 080 в месяц против $850. Это разные квартиры, а не наценка на одну и ту же. По районам цен сделок нет. Данные одного агентства, 2026.', s: 're', u: [['Alternativa Rent, «Alquileres cerrados»', AMO]] },
-    rentdoc: { t: 'Посредники пишут, что иностранцу сдают по паспорту с подтверждением дохода. Вместо поручителя часто просят страховку caución.', s: 're', u: [['Roomix', 'https://roomix.ai/blog/alquilar-con-pasaporte']] },
+    rentdoc: { t: 'Посредники пишут, что иностранцу сдают по паспорту с подтверждением дохода. Вместо поручителя часто просят страховку caución.', s: 're', d: '24.12.2026', u: [['Roomix', 'https://roomix.ai/blog/alquilar-con-pasaporte']] },
     // цены
     infl: { t: 'Цены в ноябре 2026 выросли на 1,5 % за месяц и на 31,9 % за год. Суммы в песо быстро стареют.', s: 'of', u: [['Статистика INDEC', 'https://www.indec.gob.ar/uploads/informesdeprensa/ipc_12_26B18011914A.pdf']] },
-    life: { t: 'Черта бедности для молодой пары со своим жильём в столице: {ars:1020199} в месяц без аренды, ноябрь 2026. Это нижняя граница, а не комфортная жизнь.', s: 're', u: [['iProfesional, данные института статистики', VIDA]] },
-    liferent: { t: 'Черта бедности для молодой пары на съёмной квартире в столице: {ars:1201910} в месяц. При этом средняя аренда двух комнат сама стоит {ars:764485}.', s: 're', u: [['iProfesional, данные института статистики', VIDA], ['Аренда', IDE]] },
+    life: { t: 'Черта бедности для молодой пары со своим жильём в столице: {ars:1020199} в месяц без аренды, ноябрь 2026. Это нижняя граница, а не комфортная жизнь.', s: 'of', u: [['Институт статистики Буэнос-Айреса', VIDA]] },
+    liferent: { t: 'Черта бедности для молодой пары на съёмной квартире в столице: {ars:1201910} в месяц. При этом средняя аренда двух комнат сама стоит {ars:800094}.', s: 'of', u: [['Институт статистики Буэнос-Айреса', VIDA], ['Аренда', IDE]] },
     food: { t: 'Средние цены ноября 2026 в столице с пригородами: литр молока {ars:2164}, дюжина яиц {ars:4148}, килограмм хлеба {ars:5121}, курицы {ars:4744}, фарша {ars:10633}. По другим городам смотрите вкладку «Места».', s: 'of', u: [['INDEC, таблица 19', IPC]] },
     cafe: { t: 'Кофе и две medialunas (местные круассаны) в меню: столица {ars:7920}, провинция Мендоса {ars:6000}, провинция Кордова {ars:5400}, июль 2026. В Барилоче кофе с одной medialuna около {ars:9000}, ноябрь 2026.', s: 're', u: [['Fudo, меню 13 400 заведений', 'https://blog.fu.do/tres-medialunas-en-misiones-cuestan-menos-que-una-en-neuquen'], ['Bariloche.org', 'https://bariloche.org/cuanto_me_cuesta/']] },
     sim: { t: 'Местную сим-карту оформляют по паспорту. Наборы для туристов на 30 дней, ноябрь 2026: Claro, 25 ГБ за {ars:32500}, Personal, 5 ГБ за {ars:10000}. Обзор написал продавец eSIM, отдельных цен по городам нет.', s: 're', u: [['Saily', 'https://saily.com/es/blog/tarjeta-sim-argentina/']] },
     // медицина
     emerg: { t: 'В экстренном случае помочь обязаны любому иностранцу, с любым статусом.', s: 'of', u: [['Закон о миграции, ст. 8', LEY]] },
     planned: { t: 'Плановая помощь в больницах национального правительства без постоянного ВНЖ: по страховке или за деньги. Правило ввёл декрет, который суд признал недействительным.', s: 'con', u: [['Закон о миграции, ст. 8', LEY], ['О решении суда', FALLO]] },
-    osde: { t: 'Частная страховка OSDE 210 для человека 30 лет: сайты называют от {ars:262456} до {ars:335835} в месяц, цена зависит от региона.', s: 'con', u: [['Prepagaya', 'https://www.prepagaya.com.ar/prepagas/osde'], ['MiObraSocial', 'https://www.miobrasocial.com.ar/medicina-prepaga/osde/210/']] },
+    osde: { t: 'Частная страховка OSDE 210 для человека 30 лет: сайты называют от {ars:262456} до {ars:335835} в месяц, цена зависит от региона.', s: 'con', d: '24.12.2026', u: [['Prepagaya', 'https://www.prepagaya.com.ar/prepagas/osde'], ['MiObraSocial', 'https://www.miobrasocial.com.ar/medicina-prepaga/osde/210/']] },
     chronic: { t: 'Как частные страховки берут людей с хроническими болезнями и без аргентинского удостоверения.', s: 'no', u: [] },
     // безопасность
     hom: { t: 'Убийства в 2025 году: 3,6 на 100 тысяч жителей. Это на 7,3 % меньше, чем в 2024.', s: 'of', u: [['Министерство безопасности', G + 'seguridad/estadisticascriminales']] },
@@ -402,7 +402,7 @@
     ['lang', 'Язык', 'Какой здесь испанский', 'talk', ['vos', 'transl', 'lessons']],
     ['pet', 'Питомцы', 'Как привезти собаку или кошку', 'paw', ['petin', 'petvac', 'petout', 'petrent']]
   ];
-  const NEWS = ['citnow', 'rentdeal', 'bank', 'nomadtax', 'umsm', 'food', 'citcourt', 'infl', 'smvm', 'robreg', 'life']; // «что нового»: по одному в день
+  const NEWS = ['rentba', 'life', 'citnow', 'rentdeal', 'bank', 'nomadtax', 'umsm', 'food', 'citcourt', 'infl', 'smvm', 'robreg']; // «что нового»: по одному в день
   const HOW = [ // «как остаться дольше года»
     ['До 90 дней', 'Въезд без визы, без права работать.', 'entry'],
     ['До 180 дней', 'Статус кочевника для работы на зарубежных клиентов.', 'nomad'],
@@ -413,14 +413,14 @@
   ];
   // места: rent — две комнаты без мебели, песо; furn — с мебелью в объявлениях, доллары; deal — с мебелью по сделкам, доллары (нет — цен сделок не нашли); fd — [регион INDEC, молоко, курица, фарш, яйца], песо; clim — [ночь, день] по месяцам
   const P = [
-    { k: 'ba', city: 1, n: 'Буэнос-Айрес', c: 'Столица, у реки Ла-Плата', rent: 764485, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 850, deal: 1080, fd: ['столица с пригородами', 2164, 4744, 10633, 4148], hom: '2,5', rob: '1 878', reg: 'столица', rain: 1237, w: '294', clim: [[20, 30], [19, 29], [18, 27], [14, 23], [11, 19], [8, 16], [7, 15], [9, 18], [10, 19], [13, 23], [16, 26], [18, 29]] },
+    { k: 'ba', city: 1, n: 'Буэнос-Айрес', c: 'Столица, у реки Ла-Плата', rent: 800094, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 850, deal: 1080, fd: ['столица с пригородами', 2164, 4744, 10633, 4148], hom: '2,5', rob: '1 878', reg: 'столица', rain: 1237, w: '294', clim: [[20, 30], [19, 29], [18, 27], [14, 23], [11, 19], [8, 16], [7, 15], [9, 18], [10, 19], [13, 23], [16, 26], [18, 29]] },
     { k: 'men', city: 1, n: 'Мендоса', c: 'Запад страны, у подножия Анд', rent: 833330, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Куйо', 2231, 4971, 10139, 3900], hom: '3,2', rob: '1 318', reg: 'провинция', rain: 235, w: '856', clim: [[19, 32], [17, 31], [16, 28], [10, 23], [6, 19], [3, 16], [2, 15], [4, 18], [7, 21], [12, 26], [15, 29], [18, 32]] },
     { k: 'cor', city: 1, n: 'Кордова', c: 'Центр страны, второй город по населению', rent: 771665, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Пампа', 2244, 5031, 11315, 4083], hom: '2,4', rob: '1 314', reg: 'провинция', rain: 882, w: '855', clim: [[18, 29], [17, 28], [16, 27], [12, 24], [8, 21], [5, 18], [4, 18], [6, 20], [8, 22], [12, 26], [14, 28], [17, 29]] },
     { k: 'bar', city: 1, n: 'Барилоче', c: 'Патагония, озёра и горы', rent: 1328335, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Патагония', 2393, 5344, 14024, 4810], hom: '3,2', rob: '763', reg: 'провинция Рио-Негро', rain: 811, w: '858', clim: [[7, 23], [6, 23], [5, 20], [2, 15], [1, 10], [-1, 7], [-2, 7], [-1, 8], [0, 12], [2, 15], [4, 18], [6, 21]] },
-    { k: 'pal', n: 'Палермо', c: 'Район Буэнос-Айреса', rent: 839053, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 880 },
-    { k: 'bel', n: 'Бельграно', c: 'Район Буэнос-Айреса', rent: 814247, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 900 },
-    { k: 'rec', n: 'Реколета', c: 'Район Буэнос-Айреса', rent: 800626, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 850 },
-    { k: 'cab', n: 'Кабальито', c: 'Район Буэнос-Айреса', rent: 767392, rd: 'второй квартал 2026', rs: 'of', ru: IDE, furn: 820 }
+    { k: 'pal', n: 'Палермо', c: 'Район Буэнос-Айреса', rent: 871765, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 880 },
+    { k: 'bel', n: 'Бельграно', c: 'Район Буэнос-Айреса', rent: 857732, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 900 },
+    { k: 'rec', n: 'Реколета', c: 'Район Буэнос-Айреса', rent: 820105, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 850 },
+    { k: 'cab', n: 'Кабальито', c: 'Район Буэнос-Айреса', rent: 784478, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 820 }
   ];
   // дело на день: ключ, текст, тема
   const TASKS = [
