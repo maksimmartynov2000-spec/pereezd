@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-28·48cda3d3">
-<meta name="app-version" content="4">
+<meta name="app-build" content="2026-12-31·d51cd0d2">
+<meta name="app-version" content="5">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -202,7 +202,7 @@
     .tabs button { grid-template-columns: 30px 1fr; justify-items: start; align-items: center; gap: 12px; padding: 0 16px; font-size: 18px; min-height: 54px; }
     .tabs [aria-current] { background: var(--card); }
   }
-  @media (min-width: 1400px) { .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } main { max-width: 1240px; } }
+  @media (min-width: 1400px) { .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .four .two .pill { padding-left: 4px; padding-right: 4px; font-size: 16px; } main { max-width: 1240px; } }
   /* заставка: рисунок держится внизу, выше — небо. Скрипт не сработал — через 5 секунд исчезнет сама */
   #splash { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: linear-gradient(#5cb8ee, #e6f6ff 78%); color: #14273a; text-align: center; cursor: pointer; transition: opacity .35s; animation: s-gone 0s 5s forwards; }
   .nosplash #splash { display: none; }
@@ -289,7 +289,7 @@
   // u — ссылки [название, адрес]; d — когда проверяли. Нет источника — статус no и никаких утверждений в тексте.
   // {ars:ЧИСЛО} в тексте превращается в песо и доллары по свежему курсу.
   // Ключи тем, фактов, мест и дел не менять: по ним хранятся ответы людей.
-  const D = '28.12.2026';
+  const D = '31.12.2026';
   const ST = { of: 'Официальный источник', re: 'По пересказам', con: 'Источники спорят', no: 'Ещё не собирали' };
   const G = 'https://www.argentina.gob.ar/', LEY = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/90000-94999/92016/texact.htm';
   const CIUD = 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/45000-49999/48854/texact.htm';
@@ -304,6 +304,8 @@
   const CORTE = 'https://www.infobae.com/judiciales/2026/10/07/la-corte-suprema-analizara-otro-dnu-de-javier-milei-que-modifico-el-regimen-para-otorgar-ciudadanias/';
   const AMBITO = 'https://www.ambito.com/politica/la-corte-suprema-tiene-sus-manos-otro-dnu-javier-milei-el-regimen-migratorio-n6331028';
   const IPC = 'https://www.indec.gob.ar/uploads/informesdeprensa/ipc_12_26B18011914A.pdf';
+  const BO = 'https://www.boletinoficial.gob.ar/detalleAviso/primera/';
+  const ROBO = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2024/12/seg_01_ax38.xlsx';
   const VIDA = 'https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/12/ir_2026_2078.pdf';
   const F = {
     // визы и ВНЖ
@@ -319,14 +321,15 @@
     perm: { t: 'Постоянный ВНЖ: после трёх лет временного, если больше половины срока прожить в стране. Кочевник относится к другой категории, «transitoria».', s: 'of', u: [['Вопросы и ответы', FAQ]] },
     change: { t: 'Сменить категорию ВНЖ, например уйти из кочевника, просят в последние 10 дней его срока. Временный ВНЖ продлевают в последние 60 дней.', s: 'of', u: [['Вопросы и ответы, п. 5 и 22', FAQ]] },
     absent: { t: 'Временный ВНЖ отменяют, если провести за границей шесть месяцев или больше. Постоянный отменяют после года.', s: 'of', u: [['Вопросы и ответы, п. 20', FAQ]] },
-    fees: { t: 'Пошлина для стран вне Меркосур: 100 единиц UMSM за временный ВНЖ и столько же за переход из туриста в особую категорию, куда входит кочевник. Продление кочевника 40 единиц.', s: 'of', u: [['Таблица пошлин', G + 'migraciones/cuadro-tasas-migratorias']] },
-    umsm: { t: 'Единица UMSM стоит 1 000 песо. Значит, временный ВНЖ для стран вне Меркосур обойдётся в {ars:100000}, переход из туриста в кочевника во столько же, продление кочевника в {ars:40000}. Цена на одного человека.', s: 'of', u: [['Таблица пошлин, сноска', G + 'migraciones/cuadro-tasas-migratorias'], ['Декрет 584/2024, ст. 2', 'https://servicios.infoleg.gob.ar/infolegInternet/anexos/400000-404999/401218/norma.htm']] },
+    fees: { t: 'С 30 декабря 2026 пошлины выросли. Временный ВНЖ и его продление стоят 225 единиц UMSM, раньше для стран вне Меркосур было 100. Переход из туриста в особую категорию, куда входит кочевник, 200 единиц. Продление кочевника 75.', s: 'of', u: [['Таблица пошлин', G + 'migraciones/cuadro-tasas-migratorias'], ['Декрет 1547/2026', BO + '352427/20261229']] },
+    umsm: { t: 'Единица UMSM стоит 1 000 песо. Значит, временный ВНЖ обойдётся в {ars:225000}, переход из туриста в кочевника в {ars:200000}, продление кочевника в {ars:75000}. Цена на одного человека, по таблице с 30 декабря 2026.', s: 'of', u: [['Таблица пошлин', G + 'migraciones/cuadro-tasas-migratorias'], ['Декрет 1547/2026', BO + '352427/20261229']] },
     // гражданство
     citlaw: { t: 'В тексте закона: два года законной жизни подряд, без единого выезда за границу, заявление в миграционную службу.', s: 'con', u: [['Закон о гражданстве, ст. 2', CIUD], ['О решении суда', FALLO]] },
     citcourt: { t: '30 июня 2026 избирательная палата признала недействительным декрет 366/2025, который передал гражданство миграционной службе. Палата решила, что такие дела ведёт суд.', s: 'of', u: [['Прокуратура Аргентины', 'https://www.fiscales.gob.ar/electoral/confirman-que-el-fuero-electoral-es-competente-en-cuestiones-de-ciudadania/'], ['Дата: Infobae', FALLO]] },
     citexam: { t: 'Пресса писала об обязательном экзамене: испанский, история, ценности. Его связывают со спорным декретом 366/2025.', s: 'con', u: [['iProfesional', 'https://www.iprofesional.com/legales/431280-cambios-importantes-ciudadania-argentina-hay-hacer-ahora']] },
-    citnow: { t: 'Спор о декрете 366/2025 дошёл до Верховного суда: 24 сентября 2026 палата пропустила туда жалобу правительства. Сообщений о решении на 24 декабря не нашли.', s: 're', u: [['Infobae, октябрь 2026', CORTE], ['Ámbito', AMBITO]] },
+    citnow: { t: 'Спор о декрете 366/2025 дошёл до Верховного суда: 24 сентября 2026 палата пропустила туда жалобу правительства. Сообщений о решении на 31 декабря не нашли.', s: 're', u: [['Infobae, октябрь 2026', CORTE], ['Ámbito', AMBITO]] },
     citwhere: { t: 'Куда подавать на гражданство, пока спорно. Декрет 1984 года и решения судов 2026 года называют федерального судью по месту жительства. В тексте закона осталась миграционная служба. Перед подачей уточните в своём федеральном суде.', s: 'con', u: [['Декрет 3213/1984, ст. 4', 'https://www.electoral.gob.ar/nuevo_legislacion/pdf/dto3213-84.pdf'], ['Закон о гражданстве', CIUD], ['Ámbito о решениях судов', AMBITO]] },
+    citinv: { t: 'Есть гражданство за крупную инвестицию. С 29 декабря 2026 подать можно до вложения, но вложить нужно до решения. К решению нужен и ВНЖ. Какие вложения подходят, определяет Министерство экономики.', s: 'of', u: [['Декрет 1531/2026', BO + '352423/20261229']] },
     // налоги
     taxres: { t: 'Налоговым резидентом становятся с постоянным ВНЖ или после 12 месяцев в стране по временным разрешениям.', s: 'of', u: [['Налоговая служба ARCA', 'https://arca.gob.ar/gananciasYBienes/ganancias/conceptos-basicos/residencia.asp']] },
     taxstart: { t: 'Статус резидента начинается со следующего месяца. Без постоянного ВНЖ можно доказывать, что жить в стране постоянно вы не собирались.', s: 'of', u: [['Закон о налоге на доходы, ст. 116', G + 'normativa/nacional/decreto-824-2019-332890/texto']] },
@@ -362,9 +365,9 @@
     // безопасность
     hom: { t: 'Убийства в 2025 году: 3,6 на 100 тысяч жителей. Это на 7,3 % меньше, чем в 2024.', s: 'of', u: [['Министерство безопасности', G + 'seguridad/estadisticascriminales']] },
     homreg: { t: 'По регионам, убийства на 100 тысяч жителей: столица 2,5, провинция Кордова 2,4, Мендоса 3,2, Рио-Негро с Барилоче 3,2.', s: 'of', u: [['Отчёт за 2025, таблица 5', SNIC]] },
-    robreg: { t: 'Грабежи на 100 тысяч жителей: столица 1 878, провинция Мендоса 1 318, Кордова 1 314, Рио-Негро 763. По стране 862, за год стало меньше во всех регионах.', s: 'of', u: [['Отчёт за 2025, таблица 12', SNIC]] },
+    robreg: { t: 'Грабежи на 100 тысяч жителей: столица 1 878, провинция Мендоса 1 318, Кордова 1 314, Рио-Негро 763. По стране 862, за год стало меньше во всех регионах.', s: 'of', u: [['Отчёт за 2025, таблица 12', SNIC]] },
     phones: { t: 'Экстренные номера: 911 полиция и скорая, 100 пожарные, 107 скорая в столице и части провинции Буэнос-Айрес.', s: 'of', u: [['Номера', G + 'tema/emergencias']] },
-    safebar: { t: 'Безопасность по отдельным районам внутри городов.', s: 'no', u: [] },
+    safebar: { t: 'Грабежи в районах столицы за 2025 год: Палермо 3 879, Бельграно вместе с Нуньесом и Колехьялесом 2 714, Кабальито 2 381, Реколета 2 184. Во всей столице 50 069, на 27 % меньше, чем в 2024. Это число случаев, население районов не учтено.', s: 'of', u: [['Институт статистики, таблица', ROBO]] },
     // быт
     sube: { t: 'За городской транспорт платят картой SUBE. Для столицы с пригородами есть скидка на пересадки.', s: 'of', u: [['SUBE', G + 'sube']] },
     cap: { t: 'Аргентинскую справку о несудимости иностранец получает по паспорту: от одного часа до пяти дней, по записи.', s: 'of', u: [['Как получить', G + 'servicio/solicitar-certificado-de-antecedentes-penales-con-documento-extranjero']] },
@@ -390,7 +393,7 @@
   // тема: ключ, название, подсказка, значок, факты
   const T = [
     ['visa', 'Визы и ВНЖ', 'На каком основании жить', 'doc', ['entry', 'extend', 'nomad', 'nomaddoc', 'nomadext', 'rentista', 'smvm', 'student', 'family', 'perm', 'change', 'absent', 'fees', 'umsm']],
-    ['cit', 'Гражданство', 'Сколько ждать и кто решает', 'flag', ['citlaw', 'citcourt', 'citnow', 'citwhere', 'citexam']],
+    ['cit', 'Гражданство', 'Сколько ждать и кто решает', 'flag', ['citlaw', 'citcourt', 'citnow', 'citwhere', 'citinv', 'citexam']],
     ['tax', 'Налоги', 'Когда и сколько платить', 'tax', ['taxres', 'taxstart', 'mono', 'monotop', 'nomadtax', 'nomadmono', 'nomadmust', 'taxstud', 'dtt']],
     ['work', 'Работа на иностранных клиентов', 'Что разрешено и как получать деньги', 'work', ['workban', 'nomad', 'monoreg', 'nomadmono', 'nomadtax', 'nomadmust', 'exportusd', 'bank']],
     ['home', 'Жильё и районы', 'Как снимают и почём', 'home', ['rentfree', 'rentba', 'rentdeal', 'rentfurn', 'rentdoc']],
@@ -402,7 +405,7 @@
     ['lang', 'Язык', 'Какой здесь испанский', 'talk', ['vos', 'transl', 'lessons']],
     ['pet', 'Питомцы', 'Как привезти собаку или кошку', 'paw', ['petin', 'petvac', 'petout', 'petrent']]
   ];
-  const NEWS = ['rentba', 'life', 'citnow', 'rentdeal', 'bank', 'nomadtax', 'umsm', 'food', 'citcourt', 'infl', 'smvm', 'robreg']; // «что нового»: по одному в день
+  const NEWS = ['fees', 'umsm', 'safebar', 'citinv', 'rentba', 'life', 'citnow', 'rentdeal', 'bank', 'nomadtax', 'food', 'citcourt', 'infl', 'smvm', 'robreg']; // «что нового»: по одному в день
   const HOW = [ // «как остаться дольше года»
     ['До 90 дней', 'Въезд без визы, без права работать.', 'entry'],
     ['До 180 дней', 'Статус кочевника для работы на зарубежных клиентов.', 'nomad'],
@@ -417,10 +420,10 @@
     { k: 'men', city: 1, n: 'Мендоса', c: 'Запад страны, у подножия Анд', rent: 833330, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Куйо', 2231, 4971, 10139, 3900], hom: '3,2', rob: '1 318', reg: 'провинция', rain: 235, w: '856', clim: [[19, 32], [17, 31], [16, 28], [10, 23], [6, 19], [3, 16], [2, 15], [4, 18], [7, 21], [12, 26], [15, 29], [18, 32]] },
     { k: 'cor', city: 1, n: 'Кордова', c: 'Центр страны, второй город по населению', rent: 771665, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Пампа', 2244, 5031, 11315, 4083], hom: '2,4', rob: '1 314', reg: 'провинция', rain: 882, w: '855', clim: [[18, 29], [17, 28], [16, 27], [12, 24], [8, 21], [5, 18], [4, 18], [6, 20], [8, 22], [12, 26], [14, 28], [17, 29]] },
     { k: 'bar', city: 1, n: 'Барилоче', c: 'Патагония, озёра и горы', rent: 1328335, rd: 'сентябрь 2026', rs: 're', ru: LNA, fd: ['Патагония', 2393, 5344, 14024, 4810], hom: '3,2', rob: '763', reg: 'провинция Рио-Негро', rain: 811, w: '858', clim: [[7, 23], [6, 23], [5, 20], [2, 15], [1, 10], [-1, 7], [-2, 7], [-1, 8], [0, 12], [2, 15], [4, 18], [6, 21]] },
-    { k: 'pal', n: 'Палермо', c: 'Район Буэнос-Айреса', rent: 871765, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 880 },
-    { k: 'bel', n: 'Бельграно', c: 'Район Буэнос-Айреса', rent: 857732, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 900 },
-    { k: 'rec', n: 'Реколета', c: 'Район Буэнос-Айреса', rent: 820105, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 850 },
-    { k: 'cab', n: 'Кабальито', c: 'Район Буэнос-Айреса', rent: 784478, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 820 }
+    { k: 'pal', n: 'Палермо', c: 'Район Буэнос-Айреса', rent: 871765, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 880, rob: '3 879' },
+    { k: 'bel', n: 'Бельграно', c: 'Район Буэнос-Айреса', rent: 857732, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 900, rob: '2 714', reg: 'вместе с Нуньесом и Колехьялесом' },
+    { k: 'rec', n: 'Реколета', c: 'Район Буэнос-Айреса', rent: 820105, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 850, rob: '2 184' },
+    { k: 'cab', n: 'Кабальито', c: 'Район Буэнос-Айреса', rent: 784478, rd: 'третий квартал 2026', rs: 'of', ru: IDE, furn: 820, rob: '2 381' }
   ];
   // дело на день: ключ, текст, тема
   const TASKS = [
@@ -608,7 +611,7 @@
 <div class="vote" role="group" aria-label="Что показать">${[['city', 'Города'], ['area', 'Районы столицы']].map(([a, b]) => `<button type="button" class="pill" data-a="seg" data-v="${a}" aria-pressed="${seg === a}">${b}</button>`).join('')}</div>
 <div class="grid ${seg === 'area' ? 'four' : ''}">${L.map((p) => { const r = pair('p', p.k); return `<article class="pl">${art(p.k)}<div><div><h2>${p.n}</h2><p class="muted">${p.c}</p></div>${r.same && r.me === 'y' ? '<span class="match">Нравится обоим</span>' : ''}
 <div><p class="big">${usd(p.rent / rate().buy)}</p><p class="sm">${ars(p.rent)} в месяц. Две комнаты без мебели, средняя цена объявлений, ${p.rd}.</p><div class="src" style="margin-top:4px">${tag(p.rs)}${link(['Цены', p.ru])}</div>${p.furn ? `<p class="sm">С мебелью: ${p.deal ? `<b>${usd(p.deal)}</b> по сделкам, <b>${usd(p.furn)}</b> в объявлениях.` : `<b>${usd(p.furn)}</b> в объявлениях. Цен сделок по району нет.`}</p><div class="src" style="margin-top:4px">${tag('re')}${link(['Агентство, декабрь 2026', AMO])}</div>` : p.city ? `<p class="sm">С мебелью:</p><div class="src" style="margin-top:4px">${tag('no')}</div>` : ''}${p.fd ? `<p class="sm">Продукты, ${p.fd[0] === 'столица с пригородами' ? p.fd[0] : 'регион ' + p.fd[0]}, ноябрь 2026: молоко ${num(p.fd[1])} песо за литр, курица ${num(p.fd[2])} и фарш ${num(p.fd[3])} за кг, яйца ${num(p.fd[4])} за дюжину.</p><div class="src" style="margin-top:4px">${tag('of')}${link(['INDEC', IPC])}</div>` : ''}</div>
-${p.clim ? clim(p) + `<div><p class="sm">На 100 тысяч жителей за 2025 год: убийств ${p.hom}, грабежей ${p.rob} (${p.reg}).</p><div class="src" style="margin-top:4px">${tag('of')}${link(['Отчёт', SNIC])}</div></div>` : `<div><p class="sm">Безопасность и быт района:</p><div class="src" style="margin-top:4px">${tag('no')}</div></div>`}
+${p.clim ? clim(p) + `<div><p class="sm">На 100 тысяч жителей за 2025 год: убийств ${p.hom}, грабежей ${p.rob} (${p.reg}).</p><div class="src" style="margin-top:4px">${tag('of')}${link(['Отчёт', SNIC])}</div></div>` : `<div><p class="sm">Грабежей за 2025 год: ${p.rob}${p.reg ? ` (${p.reg})` : ''}. Население не учтено.</p><div class="src" style="margin-top:4px">${tag('of')}${link(['Таблица', ROBO])}</div></div>`}
 ${r.ot && !r.me ? `<p class="sm muted">${esc(nameOf(1 - who))}: ответ есть. Он откроется после вашего.</p>` : r.both && !r.same ? `<p class="sm"><b>${esc(nameOf(1 - who))}: ${r.ot === 'y' ? 'нравится' : 'не наше'}.</b></p>` : ''}
 <div class="two"><button type="button" class="pill" data-a="pl" data-k="${p.k}" data-v="n" aria-pressed="${r.me === 'n'}">Не наше</button><button type="button" class="pill" data-a="pl" data-k="${p.k}" data-v="y" aria-pressed="${r.me === 'y'}">Нравится</button></div></div></article>`; }).join('')}</div>
 <p class="sm muted" style="margin-top:18px">Цены в песо пересчитаны по курсу ${num(rate().buy)} за доллар. Цены на продукты средние по региону, не по городу. INDEC предупреждает: товары в регионах немного разные, точного сравнения не выйдет. Проверено ${D}.</p>`;
